@@ -64,7 +64,10 @@ export function getAllCookiesFn() {
     return safe.String_split.call(document.cookie, /\s*;\s*/).map(s => {
         const pos = s.indexOf('=');
         if ( pos === 0 ) { return; }
-        if ( pos === -1 ) { return `${s.trim()}=`; }
+        if ( pos === -1 ) {
+            const key = s.trim();
+            return key !== '' ? { key, value: '' } : undefined;
+        }
         const key = s.slice(0, pos).trim();
         const value = s.slice(pos+1).trim();
         return { key, value };
@@ -207,7 +210,7 @@ export function setCookie(
     const validValues = getSafeCookieValuesFn();
     if ( validValues.includes(unquoted) === false ) {
         if ( /^-?\d+$/.test(unquoted) === false ) { return; }
-        const n = parseInt(value, 10) || 0;
+        const n = parseInt(unquoted, 10) || 0;
         if ( n < -32767 || n > 32767 ) { return; }
     }
 

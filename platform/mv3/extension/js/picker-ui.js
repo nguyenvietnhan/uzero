@@ -217,7 +217,7 @@ function updatePreview(state) {
     if ( state === undefined ) {
         state = dom.cl.has(dom.root, 'preview');
     } else {
-        dom.cl.toggle(dom.root, 'preview', state)
+        dom.cl.toggle(dom.root, 'preview', state);
     }
     const selector = state && validateSelector(qs$('textarea').value) || '';
     return toolOverlay.postMessage({ what: 'previewSelector', selector });

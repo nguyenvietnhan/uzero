@@ -392,7 +392,7 @@ export const FilteringContext = class {
     }
 
     setTabDomain(a) {
-        this.docDomain = a;
+        this.tabDomain = a;
         return this;
     }
 
@@ -457,39 +457,6 @@ export const FilteringContext = class {
         return methodBitToStrMap.get(a) || '';
     }
 
-    BEACON = BEACON;
-    CSP_REPORT = CSP_REPORT;
-    FONT = FONT;
-    IMAGE = IMAGE;
-    IMAGESET = IMAGESET;
-    MAIN_FRAME = MAIN_FRAME;
-    MEDIA = MEDIA;
-    OBJECT = OBJECT;
-    OBJECT_SUBREQUEST = OBJECT_SUBREQUEST;
-    PING = PING;
-    SCRIPT = SCRIPT;
-    STYLESHEET = STYLESHEET;
-    SUB_FRAME = SUB_FRAME;
-    WEBSOCKET = WEBSOCKET;
-    XMLHTTPREQUEST = XMLHTTPREQUEST;
-    INLINE_FONT = INLINE_FONT;
-    INLINE_SCRIPT = INLINE_SCRIPT;
-    OTHER = OTHER;
-    FRAME_ANY = FRAME_ANY;
-    FONT_ANY = FONT_ANY;
-    INLINE_ANY = INLINE_ANY;
-    PING_ANY = PING_ANY;
-    SCRIPT_ANY = SCRIPT_ANY;
-    METHOD_NONE = METHOD_NONE;
-    METHOD_CONNECT = METHOD_CONNECT;
-    METHOD_DELETE = METHOD_DELETE;
-    METHOD_GET = METHOD_GET;
-    METHOD_HEAD = METHOD_HEAD;
-    METHOD_OPTIONS = METHOD_OPTIONS;
-    METHOD_PATCH = METHOD_PATCH;
-    METHOD_POST = METHOD_POST;
-    METHOD_PUT = METHOD_PUT;
-
     static BEACON = BEACON;
     static CSP_REPORT = CSP_REPORT;
     static FONT = FONT;
@@ -523,5 +490,40 @@ export const FilteringContext = class {
     static METHOD_POST = METHOD_POST;
     static METHOD_PUT = METHOD_PUT;
 };
+
+Object.assign(FilteringContext.prototype, {
+    BEACON,
+    CSP_REPORT,
+    FONT,
+    IMAGE,
+    IMAGESET,
+    MAIN_FRAME,
+    MEDIA,
+    OBJECT,
+    OBJECT_SUBREQUEST,
+    PING,
+    SCRIPT,
+    STYLESHEET,
+    SUB_FRAME,
+    WEBSOCKET,
+    XMLHTTPREQUEST,
+    INLINE_FONT,
+    INLINE_SCRIPT,
+    OTHER,
+    FRAME_ANY,
+    FONT_ANY,
+    INLINE_ANY,
+    PING_ANY,
+    SCRIPT_ANY,
+    METHOD_NONE,
+    METHOD_CONNECT,
+    METHOD_DELETE,
+    METHOD_GET,
+    METHOD_HEAD,
+    METHOD_OPTIONS,
+    METHOD_PATCH,
+    METHOD_POST,
+    METHOD_PUT,
+});
 
 /******************************************************************************/

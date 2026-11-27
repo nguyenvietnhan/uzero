@@ -77,23 +77,25 @@ export function trapPropertyFn(propChain, handler, options = {}) {
             const handlers = trapPropertyFn.db.get(owner);
             return handlers?.get(prop);
         };
-        trapPropertyFn.getter = (owner, prop) => {
+        trapPropertyFn.getter = (owner, prop, receiver) => {
             const entry = trapPropertyFn.entryFromContext(owner, prop);
             if ( entry === undefined ) { return; }
             let r = entry.value;
             for ( const desc of entry.stack ) {
-                try { r = desc.get(); } catch (e) {
+                if ( typeof desc.get !== 'function' ) { continue; }
+                try { r = desc.get.call(receiver); } catch (e) {
                     if ( entry.canThrow ) { throw e; }
                 }
             }
             return r;
         };
-        trapPropertyFn.setter = (owner, prop, value) => {
+        trapPropertyFn.setter = (owner, prop, value, receiver) => {
             const entry = trapPropertyFn.entryFromContext(owner, prop);
             if ( entry === undefined ) { return; }
             entry.value = value;
             for ( const desc of entry.stack ) {
-                try { desc.set(value); } catch (e) {
+                if ( typeof desc.set !== 'function' ) { continue; }
+                try { desc.set.call(receiver, value); } catch (e) {
                     if ( entry.canThrow ) { throw e; }
                 }
             }
@@ -104,27 +106,27 @@ export function trapPropertyFn(propChain, handler, options = {}) {
     if ( handlers.size === 0 ) {
         db.set(owner, handlers);
     }
+    const existingDesc = safe.Object_getOwnPropertyDescriptor(owner, prop);
+    const hasAccessor = existingDesc instanceof safe.Object &&
+        (existingDesc.get !== undefined || existingDesc.set !== undefined);
     const entry = handlers.get(prop) || {
-        value: owner[prop],
+        value: hasAccessor ? undefined : owner[prop],
         stack: [],
     };
     entry.stack.push(handler);
     if ( entry.stack.length > 1 ) { return entry.value; }
     Object.assign(entry, options);
     handlers.set(prop, entry);
-    const desc = safe.Object_getOwnPropertyDescriptor(owner, prop);
-    if ( desc instanceof safe.Object ) {
-        if ( desc.get || desc.set ) {
-            entry.stack.push(desc);
-        }
+    if ( hasAccessor ) {
+        entry.stack.push(existingDesc);
     }
     try {
         safe.Object_defineProperty(owner, prop, {
             get() {
-                return trapPropertyFn.getter(owner, prop);
+                return trapPropertyFn.getter(owner, prop, this);
             },
             set(value) {
-                trapPropertyFn.setter(owner, prop, value);
+                trapPropertyFn.setter(owner, prop, value, this);
             }
         });
     } catch {
@@ -189,10 +191,15 @@ export function parsePropertiesToMatchFn(propsToMatch, implicit = '') {
     if ( propsToMatch === undefined || propsToMatch === '' ) { return needles; }
     const options = { canNegate: true };
     for ( const needle of safe.String_split.call(propsToMatch, /\s+/) ) {
-        let [ prop, pattern ] = safe.String_split.call(needle, ':');
+        const pos = needle.indexOf(':');
+        let prop = pos === -1 ? needle : needle.slice(0, pos);
+        let pattern = pos === -1 ? undefined : needle.slice(pos + 1);
         if ( prop === '' ) { continue; }
-        if ( pattern !== undefined && /[^$\w -]/.test(prop) ) {
-            prop = `${prop}:${pattern}`;
+        if (
+            pattern !== undefined &&
+            (/[^$\w -]/.test(prop) || pattern.startsWith('//'))
+        ) {
+            prop = needle;
             pattern = undefined;
         }
         if ( pattern !== undefined ) {
@@ -332,7 +339,7 @@ export function sleepFn(ms = 0) {
         return new Promise(resolve => {
             self.requestAnimationFrame(resolve);
         });
-    }
+    };
     const until = Date.now() + ms;
     const sleep = async resolve => {
         do {
@@ -371,7 +378,7 @@ export function lookupElementsFn(directive, until = 0) {
                 }
             }
             return out;
-        }
+        };
         lookupElementsFn.querySelectorEx = (selector, context = document) => {
             const pos = selector.indexOf(' >>> ');
             if ( pos === -1 ) {

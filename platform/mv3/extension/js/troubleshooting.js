@@ -97,13 +97,13 @@ export async function getTroubleshootingInfo(details) {
         if ( /\bMobile\b/.test(navigator.userAgent) ) {
             agent += ' Mobile';
         }
-        agent += ` ${version} (${platformInfo.os})`
+        agent += ` ${version} (${platformInfo.os})`;
         return agent;
     })();
     const modes = [ 'no filtering', 'basic', 'optimal', 'complete' ];
     const filtering = {};
     if ( details?.siteMode ) {
-        filtering.site = `${modes[details.siteMode]}`
+        filtering.site = `${modes[details.siteMode]}`;
     }
     filtering.default = `${modes[defaultMode]}`;
     const config = {

@@ -248,7 +248,7 @@ export class ScriptletFilteringEngineEx extends ScriptletFilteringEngine {
             ')) ) { return; }',
         ];
         const topFrameRules = sessionFirewall.export1stPartyRules().filter(a =>
-            a[1] !== 'behind-the-scene'
+            a[0] !== 'behind-the-scene'
         );
         if ( topFrameRules?.length ) {
             earlyBailoutCode.push(

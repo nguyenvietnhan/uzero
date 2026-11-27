@@ -1259,7 +1259,7 @@ export class AstFilterParser {
             const targetNode = this.nodeTypeLookupTable[type];
             if ( targetNode === 0 ) { continue; }
             if ( this.badTypes.has(type) ) {
-                this.addNodeFlags(NODE_FLAG_ERROR);
+                this.addNodeFlags(targetNode, NODE_FLAG_ERROR);
                 this.addFlags(AST_FLAG_HAS_ERROR);
                 this.astError = AST_ERROR_OPTION_EXCLUDED;
             }
@@ -1634,7 +1634,7 @@ export class AstFilterParser {
         ) {
             const match = this.reHostsSink.exec(pattern);
             patternBeg += match[0].length;
-            pattern = pattern.slice(patternBeg);
+            pattern = pattern.slice(match[0].length);
             next = this.allocTypedNode(NODE_TYPE_IGNORE, parentBeg, patternBeg);
             prev = this.linkRight(prev, next);
             if (
@@ -2105,8 +2105,7 @@ export class AstFilterParser {
     }
 
     getNetOptionValue(type) {
-        if ( this.nodeTypeRegister.includes(type) === false ) { return ''; }
-        const optionNode = this.nodeTypeLookupTable[type];
+        const optionNode = this.getBranchFromType(type);
         if ( optionNode === 0 ) { return ''; }
         const valueNode = this.findDescendantByType(optionNode, NODE_TYPE_NET_OPTION_VALUE);
         if ( valueNode === 0 ) { return ''; }
@@ -2257,7 +2256,7 @@ export class AstFilterParser {
         if ( r1 !== '' ) { return r1; }
         // Rare: Maybe advanced syntax is used
         const match = this.reAdvancedDomainSyntax.exec(raw);
-        if ( match === null ) { return '' };
+        if ( match === null ) { return ''; }
         const isAncestor = match[2] !== undefined;
         if ( isAncestor && (modeBits & DOMAIN_CAN_BE_ANCESTOR) === 0 ) { return ''; }
         const hasPath = match[3] !== undefined;
@@ -2854,6 +2853,7 @@ export class AstFilterParser {
             if ( c === 0x5C /* '\\' */ ) {
                 if ( i < ilastchar ) { i += 1; }
             }
+            i += 1;
         }
         return -1;
     }
@@ -3003,9 +3003,13 @@ export class AstFilterParser {
         const walker = this.getWalker(from);
         let node = walker.next();
         while ( node !== 0 ) {
-            if ( this.getNodeType(node) === type ) { return node; }
+            if ( this.getNodeType(node) === type ) {
+                walker.dispose();
+                return node;
+            }
             node = walker.next();
         }
+        walker.dispose();
         return 0;
     }
 
@@ -3023,6 +3027,7 @@ export class AstFilterParser {
                 console.log(`${indent}    transform="${this.getNodeTransform(node)}"`);
             }
         }
+        walker.dispose();
     }
 }
 
@@ -3124,27 +3129,37 @@ export function parseHeaderValue(arg) {
 
 export function parseReplaceByRegexValue(s) {
     if ( s.charCodeAt(0) !== 0x2F /* / */ ) { return; }
+    const nextUnescapedSlash = (str, start) => {
+        for ( let i = start, n = str.length; i < n; i++ ) {
+            if ( str.charCodeAt(i) !== 0x2F /* / */ ) { continue; }
+            let bs = 0;
+            for ( let j = i - 1; j >= start && str.charCodeAt(j) === 0x5C /* \ */; j-- ) {
+                bs += 1;
+            }
+            if ( (bs & 1) === 0 ) { return i; }
+        }
+        return -1;
+    };
+    const sep1 = nextUnescapedSlash(s, 1);
+    if ( sep1 === -1 ) { return; }
+    const sep2 = nextUnescapedSlash(s, sep1 + 1);
+    if ( sep2 === -1 ) { return; }
     const parser = new ArglistParser('/');
-    parser.nextArg(s, 1);
-    let pattern = s.slice(parser.argBeg, parser.argEnd);
-    if ( parser.transform ) {
-        pattern = parser.normalizeArg(pattern);
-    }
+    let pattern = s.slice(1, sep1);
     if ( pattern !== '' ) {
+        pattern = parser.normalizeArg(pattern, '/');
         pattern = parser.normalizeArg(pattern, '$');
         pattern = parser.normalizeArg(pattern, ',');
     }
-    parser.nextArg(s, parser.separatorEnd);
-    let replacement = s.slice(parser.argBeg, parser.argEnd);
-    if ( parser.separatorEnd === parser.separatorBeg ) { return; }
-    if ( parser.transform ) {
-        replacement = parser.normalizeArg(replacement);
+    let replacement = s.slice(sep1 + 1, sep2);
+    if ( replacement !== '' ) {
+        replacement = parser.normalizeArg(replacement, '/');
+        replacement = parser.normalizeArg(replacement, '$');
+        replacement = parser.normalizeArg(replacement, ',');
     }
-    replacement = parser.normalizeArg(replacement, '$');
-    replacement = parser.normalizeArg(replacement, ',');
-    const flags = s.slice(parser.separatorEnd);
+    const flags = s.slice(sep2 + 1);
     if ( pattern === '' ) {
-        return { flags, replacement }
+        return { flags, replacement };
     }
     try {
         return { re: new RegExp(pattern, flags), replacement };

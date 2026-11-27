@@ -279,8 +279,10 @@ export async function start(fn) {
     const initialized = Boolean(getContentScripts);
     getContentScripts = fn;
     if ( initialized ) { return; }
-    for ( const { url } of frameManager.tabDict.values() ) {
-        const entry = prepareContentScript(url)
+    for ( const { tabId } of frameManager.tabDict.values() ) {
+        const url = frameManager.getTopURL(tabId);
+        if ( !url ) { continue; }
+        const entry = prepareContentScript(url, tabId);
         registerContentScript(entry);
     }
     frameManager.addListener((type, details) => {

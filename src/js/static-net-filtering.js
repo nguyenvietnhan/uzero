@@ -467,7 +467,7 @@ class LogData {
 
 /******************************************************************************/
 
-const charClassMap = new Uint32Array(128);
+const charClassMap = new Uint32Array(256);
 const CHAR_CLASS_SEPARATOR = 0b00000001;
 
 {
@@ -476,6 +476,9 @@ const CHAR_CLASS_SEPARATOR = 0b00000001;
         if ( reSeparators.test(String.fromCharCode(i)) ) {
             charClassMap[i] |= CHAR_CLASS_SEPARATOR;
         }
+    }
+    for ( let i = 128; i < 256; i++ ) {
+        charClassMap[i] |= CHAR_CLASS_SEPARATOR;
     }
 }
 
@@ -2896,12 +2899,12 @@ class FilterBucket extends FilterCollection {
 
     static optimizeMatch(idata, fc, min) {
         const isrccollection = filterData[idata+1];
-        const candidates = [];
+        const candidates = new Set();
         this.forEach(idata, iunit => {
             if ( fc.canCoalesce(iunit) === false ) { return; }
-            candidates.push(iunit);
+            candidates.add(iunit);
         });
-        if ( candidates.length < min ) { return 0; }
+        if ( candidates.size < min ) { return 0; }
         const idesbucket = FilterBucket.create();
         const idescollection = filterData[idesbucket+1];
         let coalesced;
@@ -2910,7 +2913,7 @@ class FilterBucket extends FilterCollection {
         for (;;) {
             const iunit = filterData[isrcseq+0];
             const inext = filterData[isrcseq+1];
-            if ( candidates.includes(iunit) ) {
+            if ( candidates.has(iunit) ) {
                 coalesced = fc.coalesce(iunit, coalesced);
                 // move the sequence slot to new bucket
                 filterData[isrcseq+1] = filterData[idescollection+1];
@@ -3216,8 +3219,9 @@ class FilterIPAddress {
     static TYPE_LAN = 3;
     static TYPE_LOOPBACK = 4;
     static TYPE_RE = 5;
-    static reIPv6IPv4lan = /^::ffff:(7f\w{2}|a\w{2}|a9fe|c0a8):\w+$/;
-    static reIPv6local = /^f[cd]\w{2}:/;
+    static reIPv6IPv4lan = /^::ffff:(?:0?[0-9a-f]{1,2}|7f[0-9a-f]{2}|a[0-9a-f]{2}|ac1[0-9a-f]|a9fe|c0a8):[0-9a-f]+$/i;
+    static reIPv6IPv4loopback = /^::ffff:7f[0-9a-f]{2}:[0-9a-f]+$/i;
+    static reIPv6local = /^(?:f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):/i;
 
     static match(idata) {
         const ipaddr = $requestAddress;
@@ -3277,16 +3281,22 @@ class FilterIPAddress {
             if ( ipaddr.startsWith('::') === false ) { return false; }
             if ( ipaddr === '::' || ipaddr === '::1' ) { return true; }
             if ( ipaddr.startsWith('::ffff:') === false ) { return false; }
+            if ( ipaddr.includes('.') ) {
+                return this.isLAN(ipaddr.slice(7));
+            }
             return this.reIPv6IPv4lan.test(ipaddr);
         }
-        if ( c0 === 0x66 /* f */ ) {
+        if ( c0 === 0x66 /* f */ || c0 === 0x46 /* F */ ) {
             return this.reIPv6local.test(ipaddr);
         }
         return false;
     }
 
     static isLoopback(ipaddr) {
-        return ipaddr === '127.0.0.1' || ipaddr === '::1';
+        if ( ipaddr === '::1' || ipaddr.startsWith('127.') ) { return true; }
+        if ( ipaddr.startsWith('::ffff:') === false ) { return false; }
+        return ipaddr.startsWith('::ffff:127.') ||
+            this.reIPv6IPv4loopback.test(ipaddr);
     }
 
     static compile(details) {
@@ -3484,7 +3494,7 @@ const urlTokenizer = new (class {
                     charCodes[i] = cc;
                     i += 1;
                     th = vtc[cc];
-                    if ( th !== 0 ) { break; }
+                    if ( th ) { break; }
                     if ( cc === 0x3F /* '?' */ ) { hasq = i; }
                 }
                 ti = i - 1; n = 1;
@@ -3494,7 +3504,7 @@ const urlTokenizer = new (class {
                     charCodes[i] = cc;
                     i += 1;
                     const v = vtc[cc];
-                    if ( v === 0 ) {
+                    if ( !v ) {
                         if ( cc === 0x3F /* '?' */ ) { hasq = i; }
                         break;
                     }
@@ -4773,7 +4783,7 @@ StaticNetFilteringEngine.prototype.dnrFromCompiled = function(op, context, ...ar
         [ URLTRANSFORM_REALM, { type: 'uritransform', priority: 1 } ],
         [ HEADERS_REALM, { type: 'block', priority: 10 } ],
         [ HEADERS_REALM | ALLOW_REALM, { type: 'allow', priority: 30 } ],
-        [ HEADERS_REALM | IMPORTANT_REALM, { type: 'allow', priority: 10 } ],
+        [ HEADERS_REALM | IMPORTANT_REALM, { type: 'block', priority: 10 } ],
         [ URLSKIP_REALM, { type: 'urlskip', priority: 1 } ],
     ]);
     const partyness = new Map([
@@ -5211,6 +5221,7 @@ StaticNetFilteringEngine.prototype.serialize = function() {
 
 StaticNetFilteringEngine.prototype.fromSelfie = function(selfie) {
     if ( typeof selfie !== 'object' || selfie === null ) { return; }
+    if ( selfie.version !== this.selfieVersion ) { return false; }
 
     this.reset();
 
@@ -5223,9 +5234,7 @@ StaticNetFilteringEngine.prototype.fromSelfie = function(selfie) {
         filterDataFromSelfie(selfie.filterData),
         filterRefsFromSelfie(selfie.filterRefs),
     ];
-    if ( results.slice(1).every(v => v === true) === false ) { return false; }
-
-    if ( selfie.version !== this.selfieVersion ) { return false; }
+    if ( results.every(v => v === true) === false ) { return false; }
     this.processedFilterCount = selfie.processedFilterCount;
     this.acceptedCount = selfie.acceptedCount;
     this.discardedCount = selfie.discardedCount;
@@ -5677,12 +5686,13 @@ function parseRedirectRequestValue(directive) {
 }
 
 function compareRedirectRequests(redirectEngine, a, b) {
-    const { token: atok, priority: aint, bits: abits } =
-        parseRedirectRequestValue(a);
-    if ( redirectEngine.hasToken(atok) === false ) { return -1; }
-    const { token: btok, priority: bint, bits: bbits } =
-        parseRedirectRequestValue(b);
-    if ( redirectEngine.hasToken(btok) === false ) { return 1; }
+    const { token: atok, priority: aint } = parseRedirectRequestValue(a);
+    const { token: btok, priority: bint } = parseRedirectRequestValue(b);
+    const ahas = redirectEngine.hasToken(atok);
+    const bhas = redirectEngine.hasToken(btok);
+    if ( ahas !== bhas ) { return ahas ? 1 : -1; }
+    const abits = a.bits & (ALLOW_REALM | IMPORTANT_REALM);
+    const bbits = b.bits & (ALLOW_REALM | IMPORTANT_REALM);
     if ( abits !== bbits ) {
         if ( (abits & IMPORTANT_REALM) !== 0 ) { return 1; }
         if ( (bbits & IMPORTANT_REALM) !== 0 ) { return -1; }
@@ -5963,7 +5973,7 @@ StaticNetFilteringEngine.prototype.test = function(details) {
         }
     }
     return out.join('\n');
-}
+};
 
 /******************************************************************************/
 

@@ -323,6 +323,7 @@ function trustedPreventXhr(...args) {
 }
 registerScriptlet(trustedPreventXhr, {
     name: 'trusted-prevent-xhr.js',
+    requiresTrust: true,
     dependencies: [
         preventXhrFn,
     ],

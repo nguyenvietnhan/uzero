@@ -75,16 +75,16 @@ const perScopeParsers = {
         return true;
     },
     none: function(scope, modes, node) {
-        return addHostnameToMode(modes, 'none', node)
+        return addHostnameToMode(modes, 'none', node);
     },
     basic: function(scope, modes, node) {
-        return addHostnameToMode(modes, 'basic', node)
+        return addHostnameToMode(modes, 'basic', node);
     },
     optimal: function(scope, modes, node) {
-        return addHostnameToMode(modes, 'optimal', node)
+        return addHostnameToMode(modes, 'optimal', node);
     },
     complete: function(scope, modes, node) {
-        return addHostnameToMode(modes, 'complete', node)
+        return addHostnameToMode(modes, 'complete', node);
     },
 };
 
@@ -128,7 +128,7 @@ function nodeFromLine(line) {
     } else if ( match[3] ) {
         out.key = match[2];
         out.val = match[3].trim();
-        if ( out.val === "''" ) { out.val = '' };
+        if ( out.val === "''" ) { out.val = ''; }
     } else {
         out.key = match[2];
     }

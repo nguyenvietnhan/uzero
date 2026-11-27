@@ -88,9 +88,25 @@ if ( isBackgroundProcess !== true ) {
         return document.createTextNode(expandHtmlEntities(text));
     };
 
+    const isSafeUrlValue = val =>
+        val.startsWith('https://') || /^[\w-]+\.html(?:[?#].*)?$/.test(val);
+
     const sanitizeElement = function(node) {
         if ( allowedTags.has(node.localName) === false ) { return null; }
-        node.removeAttribute('style');
+        for ( const attr of Array.from(node.attributes) ) {
+            const name = attr.name.toLowerCase();
+            if ( node.localName === 'a' ) {
+                if ( name === 'href' && isSafeUrlValue(attr.value) ) { continue; }
+                if ( name === 'target' && attr.value === '_blank' ) { continue; }
+                if ( name === 'rel' ) { continue; }
+            } else if ( node.localName === 'span' ) {
+                if ( name === 'data-url' && isSafeUrlValue(attr.value) ) { continue; }
+            }
+            node.removeAttribute(attr.name);
+        }
+        if ( node.localName === 'a' && node.getAttribute('target') === '_blank' ) {
+            node.setAttribute('rel', 'noopener noreferrer');
+        }
         let child = node.firstElementChild;
         while ( child !== null ) {
             const next = child.nextElementSibling;
@@ -108,7 +124,7 @@ if ( isBackgroundProcess !== true ) {
         // Fast path (most common).
         if ( text.indexOf('<') === -1 ) {
             const toInsert = safeTextToTextNode(text);
-            let toReplace = parent.childCount !== 0
+            let toReplace = parent.childNodes.length !== 0
                 ? parent.firstChild
                 : null;
             while ( toReplace !== null ) {
@@ -180,6 +196,7 @@ if ( isBackgroundProcess !== true ) {
                 textout += prop;
             }
             textin = textin.slice(re.lastIndex);
+            re.lastIndex = 0;
         }
         safeTextToDOM(textout, parent);
         return parent;

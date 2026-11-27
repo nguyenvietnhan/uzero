@@ -170,10 +170,13 @@ async function registerCosmetic(context) {
     const { filteringModeDetails, rulesetsDetails } = context;
 
     {
-        const keys = await localKeys();
-        localRemove(keys.filter(a => a.startsWith('css.specific.')));
-        // TODO: remove after a few versions after 2026.516.1652
-        localRemove(keys.filter(a => a.startsWith('css.procedural.')));
+        const keys = await localKeys() || [];
+        const stale = keys.filter(a =>
+            a.startsWith('css.specific.') || a.startsWith('css.procedural.')
+        );
+        if ( stale.length !== 0 ) {
+            await localRemove(stale);
+        }
     }
 
     const rulesetIds = [];
@@ -255,6 +258,9 @@ function registerScriptlet(context, scriptletDetails) {
         ...filteringModeDetails.optimal,
         ...filteringModeDetails.complete,
     ];
+    if ( hasBroadHostPermission === false && permissionGrantedHostnames.length === 0 ) {
+        return;
+    }
 
     for ( const world of [ 'ISOLATED', 'MAIN' ] ) {
         const js = [];
@@ -264,6 +270,13 @@ function registerScriptlet(context, scriptletDetails) {
             excludeMatches = [ ...permissionRevokedMatches ];
         } else if ( permissionGrantedHostnames.length !== 0 ) {
             matches.push(...permissionGrantedHostnames);
+            const excludedHostnames = [
+                ...filteringModeDetails.none,
+                ...filteringModeDetails.basic,
+            ].filter(hn => hn !== 'all-urls');
+            if ( excludedHostnames.length !== 0 ) {
+                excludeMatches = ut.matchesFromHostnames(excludedHostnames);
+            }
         }
         for ( const { id } of rulesetsDetails ) {
             if ( scriptletDetails.has(id) === false ) { continue; }
@@ -303,9 +316,11 @@ function registerScriptlet(context, scriptletDetails) {
 
 export async function registerContentScripts() {
     if ( browser.scripting === undefined ) { return false; }
-    registerContentScripts.pendingOp =
-        registerContentScripts.pendingOp.then(( ) => registerContentScripts.register());
-    return registerContentScripts.pendingOp;
+    const op = registerContentScripts.pendingOp
+        .catch(( ) => { })
+        .then(( ) => registerContentScripts.register());
+    registerContentScripts.pendingOp = op;
+    return op;
 }
 registerContentScripts.pendingOp = Promise.resolve();
 

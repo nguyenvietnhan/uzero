@@ -252,7 +252,7 @@ lookupFilterLists().then((lists = []) => {
     }
     if ( reason ) {
         const msg = i18n$(`docblockedReason${reason.charAt(0).toUpperCase()}${reason.slice(1)}`);
-        if ( msg ) { reason = msg };
+        if ( msg ) { reason = msg; }
     }
     const why = qs$(reason ? 'template.why-reason' : 'template.why')
         .content

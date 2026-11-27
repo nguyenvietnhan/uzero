@@ -39,7 +39,7 @@ const dnsAPI = browser.dns || {
 const isPromise = o => o instanceof Promise;
 const isResolvedObject = o => o instanceof Object &&
     o instanceof Promise === false;
-const reIPv4 = /^\d+\.\d+\.\d+\.\d+$/
+const reIPv4 = /^\d+\.\d+\.\d+\.\d+$/;
 const skipDNS = proxyInfo =>
     proxyInfo && (proxyInfo.proxyDNS || proxyInfo.type?.charCodeAt(0) === 0x68 /* h */);
 
@@ -194,7 +194,7 @@ vAPI.Net = class extends vAPI.Net {
         if ( skipDNS(details.proxyInfo) ) { return; }
         if ( this.dnsShouldResolve(hn) === false ) { return; }
         const promise = dnsEntry || this.dnsResolve(hn, details);
-        return promise.then(( ) => this.onAfterDNSResolution(hn, details));
+        return promise.then(entry => this.onAfterDNSResolution(hn, details, entry));
     }
 
     onAfterDNSResolution(hn, details, dnsEntry) {
@@ -204,15 +204,19 @@ vAPI.Net = class extends vAPI.Net {
         }
         let proceed = false;
         if ( dnsEntry.cname && this.cnameUncloakEnabled ) {
-            const newURL = this.uncloakURL(hn, dnsEntry, details);
-            if ( newURL ) {
-                details.aliasURL = details.url;
-                details.url = newURL;
-                proceed = true;
+            const ignoreRoot = this.cnameIgnoreRootDocument &&
+                hn === hostnameFromNetworkURL(details.documentUrl || details.url);
+            if ( ignoreRoot === false ) {
+                const newURL = this.uncloakURL(hn, dnsEntry, details);
+                if ( newURL ) {
+                    details.aliasURL = details.url;
+                    details.url = newURL;
+                    proceed = true;
+                }
             }
         }
         if ( dnsEntry.ip && details.ip !== dnsEntry.ip ) {
-            details.ip = dnsEntry.ip
+            details.ip = dnsEntry.ip;
             proceed = true;
         }
         if ( proceed === false ) { return; }
@@ -220,10 +224,10 @@ vAPI.Net = class extends vAPI.Net {
         return super.onBeforeSuspendableRequest(details);
     }
 
-    dnsToCache(hn, record, details) {
+    dnsToCache(hn, record) {
         const dnsEntry = { hn, until: Date.now() + this.dnsCacheTTL * 1000 };
         if ( record ) {
-            const cname = this.cnameFromRecord(hn, record, details);
+            const cname = this.cnameFromRecord(hn, record);
             if ( cname ) { dnsEntry.cname = cname; }
             const ip = this.ipFromRecord(record);
             if ( ip ) { dnsEntry.ip = ip; }
@@ -277,16 +281,16 @@ vAPI.Net = class extends vAPI.Net {
         return reIPv4.test(hn) === false;
     }
 
-    dnsResolve(hn, details) {
+    dnsResolve(hn) {
         const promise = dnsAPI.resolve(hn, [ 'canonical_name' ]).then(
-            rec => this.dnsToCache(hn, rec, details),
+            rec => this.dnsToCache(hn, rec),
             ( ) => this.dnsToCache(hn)
         );
         this.dnsDict.set(hn, promise);
         return promise;
     }
 
-    cnameFromRecord(hn, record, details) {
+    cnameFromRecord(hn, record) {
         const cn = record.canonicalName;
         if ( cn === undefined ) { return; }
         if ( cn === hn ) { return; }
@@ -295,10 +299,6 @@ vAPI.Net = class extends vAPI.Net {
         }
         if ( this.cnameIgnoreList !== null ) {
             if ( this.cnameIgnoreList.test(cn) ) { return; }
-        }
-        if ( this.cnameIgnoreRootDocument ) {
-            const origin = hostnameFromNetworkURL(details.documentUrl || details.url);
-            if ( hn === origin ) { return; }
         }
         return cn;
     }

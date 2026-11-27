@@ -117,7 +117,7 @@ function onBeforeRequest(details) {
     if ( result === 2 ) {
         return { cancel: false };
     }
-};
+}
 
 /******************************************************************************/
 
@@ -215,28 +215,32 @@ function onBeforeRootFrameRequest(fctxt) {
     let reason = logData.reason;
 
     // Find out the URL navigated to should the document not be strict-blocked
-    pageStore.skipMainDocument(fctxt, false);
+    if ( pageStore !== null ) {
+        pageStore.skipMainDocument(fctxt, false);
+    }
 
     if ( reason === undefined && Array.isArray(fctxt.filter) ) {
         const filter = fctxt.filter.find(a => a.reason !== undefined);
         reason = filter?.reason;
     }
 
-    const query = {
-        url: requestURL,
-        dn: fctxt.getDomain() || requestHostname,
-        fs: logData.raw,
-        hn: requestHostname,
-        to: fctxt.redirectURL || '',
-    };
-    if ( reason ) {
-        query.reason = reason;
-    }
+    if ( fctxt.tabId >= 0 ) {
+        const query = {
+            url: requestURL,
+            dn: fctxt.getDomain() || requestHostname,
+            fs: logData.raw,
+            hn: requestHostname,
+            to: fctxt.redirectURL || '',
+        };
+        if ( reason ) {
+            query.reason = reason;
+        }
 
-    vAPI.tabs.replace(
-        fctxt.tabId,
-        `${vAPI.getURL('document-blocked.html?details=')}${encodeURIComponent(JSON.stringify(query))}`
-    );
+        vAPI.tabs.replace(
+            fctxt.tabId,
+            `${vAPI.getURL('document-blocked.html?details=')}${encodeURIComponent(JSON.stringify(query))}`
+        );
+    }
 
     return { cancel: true };
 }
@@ -488,6 +492,7 @@ function onHeadersReceived(details) {
     if ( pageStore === null ) {
         if ( isRootDoc === false ) { return; }
         pageStore = µb.bindTabToPageStore(fctxt.tabId, 'beforeRequest');
+        if ( pageStore === null ) { return; }
     }
     if ( pageStore.isTrusted(fctxt) ) { return; }
 
@@ -795,8 +800,9 @@ const bodyFilterer = (( ) => {
         if ( bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF ) {
             return 'utf-8';
         }
+        const limit = Math.min(bytes.length - 7, 65536);
         let i = -1;
-        while ( i < 65536 ) {
+        while ( i + 1 < limit ) {
             i += 1;
             /* c */ if ( bytes[i+0] !== 0x63 ) { continue; }
             /* h */ if ( bytes[i+1] !== 0x68 ) { continue; }
@@ -807,40 +813,65 @@ const bodyFilterer = (( ) => {
             /* t */ if ( bytes[i+6] !== 0x74 ) { continue; }
             break;
         }
-        if ( (i + 40) >= 65536 ) { return; }
+        if ( i < 0 || i + 1 >= limit || (i + 40) >= 65536 ) { return; }
         i += 8;
         // find first alpha character
         let j = -1;
-        while ( j < 8 ) {
+        while ( j < 8 && (i + j + 1) < bytes.length ) {
             j += 1;
             const c = bytes[i+j];
             if ( c >= 0x41 && c <= 0x5A ) { break; }
             if ( c >= 0x61 && c <= 0x7A ) { break; }
         }
-        if ( j === 8 ) { return; }
+        if ( j === 8 || (i + j) >= bytes.length ) { return; }
         i += j;
         // Collect characters until first non charset-name-character
         const chars = [];
         j = 0;
-        while ( j < 24 ) {
+        while ( j < 24 && (i + j) < bytes.length ) {
             const c = bytes[i+j];
+            if ( c === undefined ) { break; }
             if ( c < 0x2D ) { break; }
             if ( c > 0x2D && c < 0x30 ) { break; }
             if ( c > 0x39 && c < 0x41 ) { break; }
-            if ( c > 0x5A && c < 0x61 ) { break; }
+            if ( c > 0x5A && c < 0x61 && c !== 0x5F ) { break; }
             if ( c > 0x7A ) { break; }
             chars.push(c);
             j += 1;
         }
-        if ( j === 20 ) { return; }
+        if ( j === 0 || j === 24 ) { return; }
         return String.fromCharCode(...chars).toLowerCase();
+    };
+
+    const mergeChunks = session => {
+        if ( session.buffer !== null ) { return session.buffer; }
+        const { chunks, byteLength } = session;
+        if ( chunks.length === 0 ) { return null; }
+        if ( chunks.length === 1 ) {
+            session.buffer = chunks[0];
+        } else {
+            const merged = new Uint8Array(byteLength);
+            let offset = 0;
+            for ( const chunk of chunks ) {
+                merged.set(chunk, offset);
+                offset += chunk.byteLength;
+            }
+            session.buffer = merged;
+        }
+        chunks.length = 0;
+        return session.buffer;
     };
 
     const streamClose = (session, buffer) => {
         if ( buffer !== undefined ) {
             session.stream.write(buffer);
-        } else if ( session.buffer !== undefined ) {
+        } else if ( session.buffer !== null && session.buffer !== undefined ) {
             session.stream.write(session.buffer);
+        } else {
+            for ( const chunk of session.chunks ) {
+                session.stream.write(chunk);
+            }
+            session.chunks.length = 0;
         }
         session.stream.close();
     };
@@ -859,19 +890,15 @@ const bodyFilterer = (( ) => {
                 return;
             }
         }
-        if ( session.buffer === null ) {
-            session.buffer = new Uint8Array(ev.data);
-            return;
-        }
-        const buffer = new Uint8Array(
-            session.buffer.byteLength + ev.data.byteLength
-        );
-        buffer.set(session.buffer);
-        buffer.set(new Uint8Array(ev.data), session.buffer.byteLength);
-        session.buffer = buffer;
-        if ( session.buffer.length >= MAX_RESPONSE_BUFFER_LENGTH ) {
+        const chunk = new Uint8Array(ev.data);
+        session.chunks.push(chunk);
+        session.byteLength += chunk.byteLength;
+        if ( session.byteLength >= MAX_RESPONSE_BUFFER_LENGTH ) {
             sessions.delete(this);
-            this.write(session.buffer);
+            for ( const c of session.chunks ) {
+                this.write(c);
+            }
+            session.chunks.length = 0;
             this.disconnect();
         }
     };
@@ -879,11 +906,12 @@ const bodyFilterer = (( ) => {
     const onStreamStop = function() {
         const session = sessions.get(this);
         sessions.delete(this);
-        if ( session === undefined || session.buffer === null ) {
+        if ( session === undefined || (session.buffer === null && session.chunks.length === 0) ) {
             this.close();
             return;
         }
         if ( this.status !== 'finishedtransferringdata' ) { return; }
+        mergeChunks(session);
 
         // If encoding is still unknown, try to extract from stream data.
         // Just assume utf-8 if ultimately no encoding can be looked up.
@@ -925,6 +953,8 @@ const bodyFilterer = (( ) => {
             super(fctxt);
             this.stream = null;
             this.buffer = null;
+            this.chunks = [];
+            this.byteLength = 0;
             this.mime = mime;
             this.charset = charset;
             this.str = null;
@@ -1290,8 +1320,9 @@ function onResponseStarted(details) {
 }
 
 onResponseStarted.start = function() {
+    if ( isGecko ) { return; }
     browser.webRequest.onResponseStarted.addListener(onResponseStarted, {
-        types: [ 'main_frame', 'sub_frame' ],
+        types: [ 'main_frame' ],
         urls: [ 'http://*/*', 'https://*/*' ]
     });
 };

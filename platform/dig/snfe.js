@@ -335,13 +335,13 @@ async function bench() {
     await engine.useLists([
         read('assets/ublock/filters.min.txt')
             .then(raw => ({ name: 'filters', raw })),
-        read('assets/ublock/badware.txt')
+        read('assets/ublock/badware.min.txt')
             .then(raw => ({ name: 'badware', raw })),
         read('assets/ublock/privacy.min.txt')
             .then(raw => ({ name: 'privacy', raw })),
-        read('assets/ublock/quick-fixes.txt')
+        read('assets/ublock/quick-fixes.min.txt')
             .then(raw => ({ name: 'quick-fixes.txt', raw })),
-        read('assets/ublock/unbreak.txt')
+        read('assets/ublock/unbreak.min.txt')
             .then(raw => ({ name: 'unbreak.txt', raw })),
         read('assets/thirdparties/easylist/easylist.txt')
             .then(raw => ({ name: 'easylist', raw })),

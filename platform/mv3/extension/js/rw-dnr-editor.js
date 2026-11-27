@@ -47,7 +47,7 @@ export class ReadWriteDNREditor extends DNREditor {
 
     on(editor) {
         localRead('userDnrRuleCount').then(userDnrRuleCount => {
-            this.updateSummaryPanel(editor, { userDnrRuleCount })
+            this.updateSummaryPanel(editor, { userDnrRuleCount });
         });
         browser.storage.onChanged.addListener((changes, area) => {
             if ( area !== 'local' ) { return; }
@@ -288,7 +288,7 @@ export class ReadWriteDNREditor extends DNREditor {
             ? localWrite('userDnrRules', text)
             : localRemove('userDnrRules')
         );
-        const response = await sendMessage({ what: 'updateUserDnrRules' })
+        const response = await sendMessage({ what: 'updateUserDnrRules' });
         if ( response instanceof Object ) {
             this.updateFeedbackPanel(editor, response);
         }
@@ -305,7 +305,7 @@ export class ReadWriteDNREditor extends DNREditor {
         i18n.render(root);
         const info = root.querySelector('.info');
         info.textContent = i18n$('dnrRulesCountInfo')
-            .replace('{count}', (details.userDnrRuleCount || 0).toLocaleString())
+            .replace('{count}', (details.userDnrRuleCount || 0).toLocaleString());
         editor.updateSummaryPanel(root);
     }
 
@@ -408,4 +408,4 @@ export class ReadWriteDNREditor extends DNREditor {
     };
 
     ioAccept = '.json,application/json';
-};
+}

@@ -618,6 +618,7 @@ async function retrieveContentScriptParameters(sender, request) {
     request.ancestors = frameManager.getAncestors({ tabId, frameId }).map(a => {
         a.hostname = hostnameFromURI(a.url);
         a.domain = domainFromHostname(a.hostname);
+        return a;
     });
 
     const scf = response.specificCosmeticFilters =
@@ -1614,6 +1615,7 @@ async function onMessage(request, sender) {
             tabId: sender.tabId ?? 0,
             frameId: sender.frameId ?? 0,
         });
+        bc.close();
         return {
             inspectorURL: vAPI.getURL(
                 `/web_accessible_resources/dom-inspector.html?secret=${vAPI.warSecret.short()}`
@@ -1627,7 +1629,7 @@ async function onMessage(request, sender) {
 
 vAPI.messaging.listen({ name: 'domInspectorContent',
     listener: onMessage,
-    rivileged: false,
+    privileged: false,
 });
 
 // <<<<< end of local scope

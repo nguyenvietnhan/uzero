@@ -324,7 +324,7 @@ self.ubolOverlay = {
             this.webext.runtime.onMessage.removeListener(onMessage);
             if ( msg?.what !== 'toolOverlayPairing' || msg?.succeed !== true ) {
                 resolve(false);
-                return stop();
+                return this.stop();
             }
             frame.setAttribute('loaded', '');
             const channel = new MessageChannel();

@@ -222,7 +222,7 @@ export async function renderFilterLists(incremental = false) {
                 );
             }
             if ( listDetails.lists !== undefined ) {
-                const listEntries = createListEntries(listid, listDetails.lists, depth+1)
+                const listEntries = createListEntries(listid, listDetails.lists, depth+1);
                 if ( listEntries.parentElement === null ) {
                     listEntry.append(listEntries);
                 }
@@ -322,7 +322,7 @@ export async function renderFilterLists(incremental = false) {
         }
         if ( depth === 0 ) { return parent; }
         if ( childKeys.length > 1 ) { return parent; }
-        return parent.lists[childKeys[0]]
+        return parent.lists[childKeys[0]];
     };
     for ( const key of Object.keys(listTree) ) {
         promoteLonelySublist(listTree[key]);
@@ -464,7 +464,7 @@ const applyEnabledRulesets = (( ) => {
     let timer;
 
     self.addEventListener('beforeunload', ( ) => {
-        if ( timer !== undefined ) { return; }
+        if ( timer === undefined ) { return; }
         self.clearTimeout(timer);
         timer = undefined;
         apply(true);
@@ -482,7 +482,7 @@ const applyEnabledRulesets = (( ) => {
                 apply();
             }
         }, 997);
-    }
+    };
 })();
 
 /******************************************************************************/

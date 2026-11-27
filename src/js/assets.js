@@ -54,11 +54,12 @@ const parseExpires = s => {
     if ( matches === null ) { return; }
     let updateAfter = parseInt(matches[1], 10);
     if ( updateAfter === 0 ) { return; }
-    if ( matches[2] === 'w' ) {
-        updateAfter *= 7 * 24;
-    } else if ( matches[2] === 'h' ) {
+    const unit = matches[2].toLowerCase();
+    if ( unit === 'w' ) {
+        updateAfter *= 7;
+    } else if ( unit === 'h' ) {
         updateAfter = Math.max(updateAfter, 4) / 24;
-    } else if ( matches[2] === 'm' ) {
+    } else if ( unit === 'm' ) {
         updateAfter = Math.max(updateAfter, 240) / 1440;
     }
     return updateAfter;
@@ -162,7 +163,7 @@ const computedPatchUpdateTime = assetKey => {
     if ( typeof entry.diffPath !== 'string' ) { return 0; }
     if ( typeof entry.diffExpires !== 'number' ) { return 0; }
     const match = /(\d+)\.(\d+)\.(\d+)\.(\d+)/.exec(entry.diffPath);
-    if ( match === null ) { return getWriteTime(); }
+    if ( match === null ) { return getWriteTime(assetKey); }
     const date = new Date();
     date.setUTCFullYear(
         parseInt(match[1], 10),
@@ -1263,12 +1264,18 @@ async function diffUpdater() {
     try {
         ubolog('Diff updater: new Worker()');
         const worker = new Worker('js/diff-updater.js');
+        const writePromises = [];
         const terminate = error => {
             ubolog('Diff updater: cycle complete');
             worker.terminate();
-            resolve();
+            Promise.allSettled(writePromises).then(( ) => {
+                resolve();
+            });
             if ( typeof error !== 'string' ) { return; }
             ubolog(`Diff updater: terminate because ${error}`);
+        };
+        worker.onerror = ev => {
+            terminate(ev && ev.message || 'worker error');
         };
         worker.onmessage = ev => {
             const data = ev.data || {};
@@ -1309,11 +1316,15 @@ async function diffUpdater() {
                     'Diff-Path',
                     'Diff-Expires',
                 ]);
-                assetCacheWrite(data.assetKey, data.text, {
-                    resourceTime: metadata.lastModified || 0,
-                });
+                writePromises.push(
+                    assetCacheWrite(data.assetKey, data.text, {
+                        resourceTime: metadata.lastModified || 0,
+                    })
+                );
                 metadata.diffUpdated = true;
-                assetCacheSetDetails(data.assetKey, metadata);
+                writePromises.push(
+                    Promise.resolve(assetCacheSetDetails(data.assetKey, metadata))
+                );
                 updaterUpdated.push(data.assetKey);
             } else if ( data.error ) {
                 ubolog(`Diff updater: failed to update ${data.assetKey} using ${data.patchPath}\n\treason: ${data.error}`);

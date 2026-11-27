@@ -36,6 +36,7 @@ export const toolOverlay = {
         const toolOverlayPairingPromise = this.sendMessage({ what: 'toolOverlayPairing' });
         this.onmessage = onmessage;
         const onload = async ev => {
+            if ( toolOverlay.port !== null ) { return; }
             const msg = ev.data || {};
             if ( msg.what !== 'startOverlay' ) { return; }
             const toolOverlayPairing = await toolOverlayPairingPromise;
@@ -43,6 +44,8 @@ export const toolOverlay = {
             if ( msg.password !== toolOverlayPairing.password ) { return; }
             if ( Array.isArray(ev.ports) === false ) { return; }
             if ( ev.ports.length === 0 ) { return; }
+            if ( toolOverlay.port !== null ) { return; }
+            globalThis.removeEventListener('message', onWindowMessage);
             toolOverlay.port = ev.ports[0];
             toolOverlay.port.onmessage = ev => {
                 this.onMessage(ev.data || {});
@@ -62,10 +65,8 @@ export const toolOverlay = {
             });
             dom.cl.remove(dom.body, 'loading');
         };
-        globalThis.addEventListener('message',
-            ev => { onload(ev); },
-            { once: true }
-        );
+        const onWindowMessage = ev => { onload(ev); };
+        globalThis.addEventListener('message', onWindowMessage);
     },
 
     stop() {

@@ -167,7 +167,7 @@ export async function restoreFromObject(targetConfig) {
             if ( selector === '' ) { continue; }
             const selectors = hostnameMap.get(hostname) || [];
             if ( selectors.length === 0 ) {
-                hostnameMap.set(hostname, selectors)
+                hostnameMap.set(hostname, selectors);
             }
             selectors.push(selector);
         }

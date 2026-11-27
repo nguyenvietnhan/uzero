@@ -352,8 +352,8 @@ export class FilterEditor {
 
     updateView() {
         const changed = this.contentChanged();
-        dom.attr('#sandboxUndo', 'disabled', cm6.undoDepth(this.view.state) ? null : '')
-        dom.attr('#sandboxRedo', 'disabled', cm6.redoDepth(this.view.state) ? null : '')
+        dom.attr('#sandboxUndo', 'disabled', cm6.undoDepth(this.view.state) ? null : '');
+        dom.attr('#sandboxRedo', 'disabled', cm6.redoDepth(this.view.state) ? null : '');
         dom.attr('#sandboxSave', 'disabled', changed ? null : '');
         dom.attr('#sandboxRevert', 'disabled', changed ? null : '');
     }

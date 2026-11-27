@@ -151,7 +151,10 @@ class DynamicURLRuleFiltering {
         }
         // Add/change rules in other
         for ( const entry of other.rules ) {
-            this.rules.set(entry[0], entry[1].slice());
+            this.rules.set(
+                entry[0],
+                entry[1].map(e => new RuleEntry(e.url, e.action))
+            );
         }
         this.changed = true;
     }
@@ -225,7 +228,7 @@ class DynamicURLRuleFiltering {
     }
 
     mustAllowCellZ(context, target, type) {
-        return this.evaluateZ(context, target, type).r === 2;
+        return this.evaluateZ(context, target, type) === 2;
     }
 
     mustBlockOrAllow() {

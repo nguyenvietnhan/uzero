@@ -30,7 +30,7 @@ class Editor {
     constructor() {
         this.lastSavedText = '';
         this.view = null;
-        this.reYamlDocSeparator = /^(?:---|...)\s*$/;
+        this.reYamlDocSeparator = /^(?:---|\.\.\.)\s*$/;
         this.modifiedRange = { start: 0, end: 0 };
         this.updateTimer = undefined;
         this.ioPanel = self.cm6.createViewPanel();
@@ -146,7 +146,7 @@ class Editor {
         const text = await this.editor.getText(this.mode);
         this.setEditorText(text);
         this.lastSavedText = this.getEditorText();
-        self.cm6.foldAll(this.view)
+        self.cm6.foldAll(this.view);
         self.cm6.resetUndoRedo(this.view);
         self.cm6.toggleReadOnly(this.view, this.isReadOnly());
         this.updateIOPanel();
@@ -257,7 +257,7 @@ class Editor {
                     this.revertEditorText();
                 });
                 dom.on('#developImport', 'click', ( ) => {
-                    this.importFromFile()
+                    this.importFromFile();
                 });
                 dom.on('#developExport', 'click', ( ) => {
                     this.exportToFile();

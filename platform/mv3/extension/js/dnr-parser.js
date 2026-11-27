@@ -465,7 +465,7 @@ function nodeFromLine(line) {
     } else if ( match[3] ) {
         out.key = match[2];
         out.val = match[3].trim();
-        if ( out.val === "''" ) { out.val = '' };
+        if ( out.val === "''" ) { out.val = ''; }
     } else {
         out.key = match[2];
     }
@@ -580,7 +580,7 @@ export function textFromRules(rules, option = {}) {
     }
     const out = [];
     for ( const rule of rules ) {
-        if ( option.keepId !== true && rule.id ) { rule.id = undefined };
+        if ( option.keepId !== true && rule.id ) { rule.id = undefined; }
         const text = textFromValue(rule, 0);
         if ( text === undefined ) { continue; }
         out.push(text, '---' );

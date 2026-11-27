@@ -109,7 +109,7 @@ function ownerFromPropertyPath(root, path) {
         const pos = prop.indexOf('.');
         if ( pos === -1 ) { break; }
         owner = owner[prop.slice(0, pos)];
-        prop = prop.slice(pos+1)
+        prop = prop.slice(pos+1);
     }
     return { owner: owner ?? undefined, prop };
 }
@@ -144,8 +144,9 @@ function mergeDomains(rules, includeProp, excludeProp) {
         }
         const includes = rule.condition[includeProp];
         rule.condition[includeProp] = undefined;
-        const excludes = rule.condition[excludeProp];
-        rule.condition[excludeProp] = undefined;
+        if ( Array.isArray(rule.condition[excludeProp]) ) {
+            rule.condition[excludeProp] = Array.from(new Set(rule.condition[excludeProp])).sort();
+        }
         rule.id = undefined;
         const hash = JSON.stringify(rule, propertySorter);
         const details = distinctRules.get(hash) || { id };
@@ -162,24 +163,12 @@ function mergeDomains(rules, includeProp, excludeProp) {
                 details.includes.push(hn);
             }
         }
-        if ( excludes?.length ) {
-            if ( details.excludes === undefined ) {
-                details.excludes = excludes;
-            } else {
-                for ( const hn of excludes ) {
-                    details.excludes.push(hn);
-                }
-            }
-        }
     }
     for ( const [ hash, details ] of distinctRules ) {
         const rule = JSON.parse(hash);
         rule.id = details.id;
         if ( details.includes?.length ) {
             rule.condition[includeProp] = Array.from(new Set(details.includes)).sort();
-        }
-        if ( details.excludes?.length ) {
-            rule.condition[excludeProp] = Array.from(new Set(details.excludes)).sort();
         }
         out.push(rule);
     }
@@ -281,12 +270,16 @@ export function minimizeRules(rules) {
             if ( hostnames === undefined ) { continue; }
             if ( hostnames.length === 1 ) { continue; }
             const hnSet = new Set(hostnames);
-            for ( let hn of hnSet ) {
+            for ( const hn of hnSet ) {
+                let cur = hn;
                 for (;;) {
-                    const hnup = toSuperDomain(hn);
+                    const hnup = toSuperDomain(cur);
                     if ( hnup === undefined ) { break; }
-                    if ( hnSet.has(hnup) ) { hnSet.delete(hn); }
-                    hn = hnup;
+                    if ( hnSet.has(hnup) ) {
+                        hnSet.delete(hn);
+                        break;
+                    }
+                    cur = hnup;
                 }
             }
             if ( hnSet.size === hostnames.length ) { continue; }
@@ -304,7 +297,7 @@ function dropEntities(rule, prop) {
     const sanitized = condition[prop].filter(a => isNotEntity(a));
     if ( sanitized.length === condition[prop].length ) { return; }
     if ( sanitized.length === 0 ) { return 0; }
-    condition.requestDomains = sanitized;
+    condition[prop] = sanitized;
 }
 
 /******************************************************************************/
@@ -431,7 +424,7 @@ export function parseNetworkFilter(parser, details = {}, out = []) {
     const excludedResourceTypes = new Set();
 
     const processResourceType = (resourceType, nodeType) => {
-        const not = parser.isNegatedOption(nodeType)
+        const not = parser.isNegatedOption(nodeType);
         if ( validResourceTypes.includes(resourceType) === false ) {
             if ( not ) { return; }
         }

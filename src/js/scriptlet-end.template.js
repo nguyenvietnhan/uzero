@@ -31,7 +31,7 @@
 const scriptletGlobals = self[$SECRET_ID$];
 delete self[$SECRET_ID$];
 scriptletGlobals.origins = undefined;
-scriptletGlobals.functionRefs = undefined
+scriptletGlobals.functionRefs = undefined;
 
 /******************************************************************************/
 

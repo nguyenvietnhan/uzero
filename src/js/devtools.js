@@ -308,7 +308,7 @@ vAPI.messaging.send('dashboard', {
 
 async function snfeQuery(lineNo, query) {
     const doc = cmEditor.getDoc();
-    const lineHandle = doc.getLineHandle(lineNo)
+    const lineHandle = doc.getLineHandle(lineNo);
     const result = await vAPI.messaging.send('devTools', {
         what: 'snfeQuery',
         query

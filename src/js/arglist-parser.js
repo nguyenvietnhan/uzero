@@ -59,7 +59,9 @@ export class ArglistParser {
         if ( this.separatorBeg < len ) {
             this.separatorEnd += 1;
         }
-        this.argEnd -= this.rightWhitespaceCount(pattern.slice(0, this.separatorBeg));
+        this.argEnd -= this.rightWhitespaceCount(
+            pattern.slice(this.argBeg, this.separatorBeg)
+        );
         this.quoteEnd = this.argEnd;
         if ( this.mustQuote ) {
             this.failed = true;

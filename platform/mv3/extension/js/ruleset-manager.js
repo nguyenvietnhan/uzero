@@ -402,8 +402,10 @@ async function updateSessionRules() {
 
 async function clearSessionRules() {
     const currentRules = await dnr.getSessionRules();
-    if ( currentRules.length === 0 ) { return; }
-    const removeRuleIds = currentRules.map(a => a.id);
+    const removeRuleIds = currentRules
+        .filter(rule => rule.id < SPECIAL_RULES_REALM)
+        .map(a => a.id);
+    if ( removeRuleIds.length === 0 ) { return; }
     return dnr.updateSessionRules({ removeRuleIds });
 }
 
@@ -457,7 +459,7 @@ export async function getDefaultRulesetsFromEnv() {
 
     const reMobile = /\bMobile\b/.test(navigator.userAgent)
         ? /\bmobile\b/
-        : null
+        : null;
 
     const rulesetDetails = await getRulesetDetails();
     const out = [];
@@ -654,6 +656,9 @@ async function enableRulesets(ids) {
     }
 
     if ( enableRulesetSet.size === 0 && disableRulesetSet.size === 0 ) {
+        if ( response.stockUpdated || response.importedUpdated ) {
+            response.enabledRulesets = await getEnabledRulesets().catch(( ) => []);
+        }
         return response;
     }
 

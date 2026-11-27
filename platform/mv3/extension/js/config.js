@@ -58,7 +58,7 @@ async function _loadRulesetConfig() {
     }
     const localData = await localRead('rulesetConfig');
     if ( localData ) {
-        Object.assign(rulesetConfig, localData)
+        Object.assign(rulesetConfig, localData);
         sessionWrite('rulesetConfig', rulesetConfig);
         return;
     }

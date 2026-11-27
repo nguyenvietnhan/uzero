@@ -23,9 +23,11 @@
 
 // Depends on:
 // https://github.com/foo123/RegexAnalyzer
-const RegexAnalyzer = globalThis.Regex && globalThis.Regex.Analyzer || null;
+const getRegexAnalyzer = ( ) =>
+    globalThis.Regex && globalThis.Regex.Analyzer || null;
 
 export function isRE2(reStr) {
+    const RegexAnalyzer = getRegexAnalyzer();
     if ( RegexAnalyzer === null ) { return true; }
     try {
         return _isRE2(RegexAnalyzer(reStr, false).tree());
@@ -58,6 +60,7 @@ function _isRE2(node) {
         if ( node.flags.NegativeLookAhead === 1 ) { return false; }
         if ( node.flags.LookBehind === 1 ) { return false; }
         if ( node.flags.NegativeLookBehind === 1 ) { return false; }
+        if ( node.flags.BackReference === 1 ) { return false; }
     }
     if ( Array.isArray(node.val) ) {
         for ( const entry of node.val ) {
@@ -73,6 +76,7 @@ function _isRE2(node) {
 /******************************************************************************/
 
 function _literalStrFromRegex(reStr) {
+    const RegexAnalyzer = getRegexAnalyzer();
     if ( RegexAnalyzer === null ) { return ''; }
     let s = '';
     try {
@@ -146,10 +150,12 @@ function tokenizableStrFromNode(node) {
     }
     case 4: /* T_GROUP, 'Group' */ {
         if (
+            node.flags.LookAhead === 1 ||
+            node.flags.LookBehind === 1 ||
             node.flags.NegativeLookAhead === 1 ||
             node.flags.NegativeLookBehind === 1
         ) {
-            return '';
+            return '\x01';
         }
         return tokenizableStrFromNode(node.val);
     }
@@ -215,6 +221,7 @@ function tokenizableStrFromNode(node) {
 /******************************************************************************/
 
 export function toHeaderPattern(reStr) {
+    const RegexAnalyzer = getRegexAnalyzer();
     if ( RegexAnalyzer === null ) { return; }
     try {
         return _toHeaderPattern(RegexAnalyzer(reStr, false).tree());
@@ -241,6 +248,8 @@ function _toHeaderPattern(branch, depth = 0) {
     }
     case 4: /* T_GROUP, 'Group' */ {
         if (
+            branch.flags.LookAhead === 1 ||
+            branch.flags.LookBehind === 1 ||
             branch.flags.NegativeLookAhead === 1 ||
             branch.flags.NegativeLookBehind === 1
         ) {

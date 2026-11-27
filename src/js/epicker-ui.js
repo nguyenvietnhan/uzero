@@ -904,6 +904,7 @@ const onPickerMessage = function(msg) {
 let pickerContentPort;
 
 async function bootPicker(ev) {
+    if ( pickerContentPort !== undefined ) { return; }
     const msg = ev.data || {};
     if ( msg.what !== 'epickerStart' ) { return; }
     const epickerPairing = await epickerPairingPromise;
@@ -911,6 +912,8 @@ async function bootPicker(ev) {
     if ( msg.password !== epickerPairing.password ) { return; }
     if ( Array.isArray(ev.ports) === false ) { return; }
     if ( ev.ports.length === 0 ) { return; }
+    if ( pickerContentPort !== undefined ) { return; }
+    globalThis.removeEventListener('message', onBootMessage);
     pickerContentPort = ev.ports[0];
     pickerContentPort.onmessage = ev => {
         const msg = ev.data || {};
@@ -923,7 +926,8 @@ async function bootPicker(ev) {
     pickerContentPort.postMessage({ what: 'start' });
 }
 
-globalThis.addEventListener('message', ev => { bootPicker(ev); }, { once: true });
+const onBootMessage = ev => { bootPicker(ev); };
+globalThis.addEventListener('message', onBootMessage);
 
 const epickerPairingPromise = vAPI.messaging.send('elementPicker', {
     what: 'elementPickerPairing'

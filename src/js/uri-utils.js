@@ -76,7 +76,7 @@ function entityFromHostname(hostname, domain) {
     }
     const entity = entityFromDomain(domain);
     if ( entity === '' ) { return ''; }
-    return `${hostname.slice(0, -domain.length)}${entity}`
+    return `${hostname.slice(0, -domain.length)}${entity}`;
 }
 
 function hostnameFromURI(uri) {

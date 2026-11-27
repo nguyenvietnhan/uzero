@@ -32,6 +32,7 @@ import µb from './background.js';
 const STORAGE_NAME = 'uBlock0CacheStorage';
 const extensionStorage = webext.storage.local;
 const pendingWrite = new Map();
+const pendingWriteRev = new Map();
 
 const keysFromGetArg = arg => {
     if ( arg === null || arg === undefined ) { return []; }
@@ -146,7 +147,11 @@ const cacheStorage = (( ) => {
             const keys = Object.keys(rawbin);
             if ( keys.length === 0 ) { return; }
             ubolog('cacheStorage.set:', keys.join());
+            const revs = new Map();
             for ( const key of keys ) {
+                const rev = (pendingWriteRev.get(key) || 0) + 1;
+                pendingWriteRev.set(key, rev);
+                revs.set(key, rev);
                 pendingWrite.set(key, rawbin[key]);
             }
             try {
@@ -164,20 +169,38 @@ const cacheStorage = (( ) => {
                 ubolog(reason);
             }
             for ( const key of keys ) {
-                pendingWrite.delete(key);
+                if ( pendingWriteRev.get(key) === revs.get(key) ) {
+                    pendingWrite.delete(key);
+                    pendingWriteRev.delete(key);
+                }
             }
         },
 
         remove(...args) {
-            cacheAPIs[fastCache].remove(...args);
-            return extensionStorage.remove(...args).catch(reason => {
+            const toEvict = Array.isArray(args[0])
+                ? args[0]
+                : (typeof args[0] === 'string' ? [ args[0] ] : []);
+            for ( const key of toEvict ) {
+                pendingWrite.delete(key);
+                pendingWriteRev.set(key, (pendingWriteRev.get(key) || 0) + 1);
+            }
+            return Promise.all([
+                cacheAPIs[fastCache].remove(...args),
+                extensionStorage.remove(...args),
+            ]).catch(reason => {
                 ubolog(reason);
             });
         },
 
         clear(...args) {
-            cacheAPIs[fastCache].clear(...args);
-            return extensionStorage.clear(...args).catch(reason => {
+            for ( const key of pendingWrite.keys() ) {
+                pendingWriteRev.set(key, (pendingWriteRev.get(key) || 0) + 1);
+            }
+            pendingWrite.clear();
+            return Promise.all([
+                cacheAPIs[fastCache].clear(...args),
+                extensionStorage.clear(...args),
+            ]).catch(reason => {
                 ubolog(reason);
             });
         },
@@ -187,7 +210,11 @@ const cacheStorage = (( ) => {
             fastCache = api;
             for ( const k of Object.keys(cacheAPIs) ) {
                 if ( k === api ) { continue; }
-                cacheAPIs[k]['clear']();
+                if ( typeof cacheAPIs[k].shutdown === 'function' ) {
+                    cacheAPIs[k].shutdown();
+                } else {
+                    cacheAPIs[k].clear();
+                }
             }
             return fastCache;
         },
@@ -374,6 +401,7 @@ const cacheAPI = (( ) => {
         },
 
         async clear() {
+            cacheStoragePromise = undefined;
             if ( typeof caches !== 'object' || caches === null ) { return; }
             return globalThis.caches.delete(STORAGE_NAME).catch(reason => {
                 ubolog(reason);
@@ -550,12 +578,15 @@ const idbStorage = (( ) => {
                 resolve(keys);
             };
             const table = transaction.objectStore(STORAGE_NAME);
-            const req = table.openCursor();
+            const req = typeof table.openKeyCursor === 'function'
+                ? table.openKeyCursor()
+                : table.openCursor();
             req.onsuccess = ev => {
                 const cursor = ev.target && ev.target.result;
                 if ( !cursor ) { return; }
-                if ( regex && regex.test(cursor.key) === false ) { return; }
-                keys.push(cursor.key);
+                if ( regex === undefined || regex.test(cursor.key) ) {
+                    keys.push(cursor.key);
+                }
                 cursor.continue();
             };
         }).catch(reason => {
@@ -696,10 +727,16 @@ const idbStorage = (( ) => {
         },
 
         clear() {
-            return getDb().then(db => {
-                if ( db === null ) { return; }
-                db.close();
-                indexedDB.deleteDatabase(STORAGE_NAME);
+            const p = dbPromise;
+            dbPromise = undefined;
+            return (p || getDb()).then(db => {
+                if ( db !== null ) {
+                    db.close();
+                }
+                return new Promise(resolve => {
+                    const req = indexedDB.deleteDatabase(STORAGE_NAME);
+                    req.onsuccess = req.onerror = req.onblocked = ( ) => resolve();
+                });
             }).catch(reason => {
                 ubolog(`idbStorage.clear() failed: ${reason}`);
             });

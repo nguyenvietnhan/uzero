@@ -400,6 +400,12 @@ class PSelectorWatchAttrs extends PSelectorTask {
         if ( this.observed.has(node) ) { return; }
         if ( PSelectorWatchAttrs.#observer === undefined ) {
             PSelectorWatchAttrs.#observer = new MutationObserver(triggerDOMChange);
+            vAPI.shutdown.add(( ) => {
+                if ( PSelectorWatchAttrs.#observer !== undefined ) {
+                    PSelectorWatchAttrs.#observer.disconnect();
+                    PSelectorWatchAttrs.#observer = undefined;
+                }
+            });
         }
         PSelectorWatchAttrs.#observer.observe(node, this.observerOptions);
         this.observed.add(node);
@@ -662,7 +668,7 @@ class ProceduralFilterer {
             const reClass = regexFromString(arg, true);
             for ( const node of nodes ) {
                 const cl = node.classList;
-                for ( const name of cl.values() ) {
+                for ( const name of Array.from(cl) ) {
                     if ( reClass.test(name) === false ) { continue; }
                     cl.remove(name);
                 }

@@ -355,21 +355,37 @@ dom.on('#trustMyFilters input', 'change', userFiltersChanged);
     onBroadcast(msg => {
         switch ( msg.what ) {
         case 'userFiltersUpdated': {
-            cmEditor.startOperation();
-            const scroll = cmEditor.getScrollInfo();
-            const selections = cmEditor.listSelections();
-            const shouldMerge = self.hasUnsavedData();
-            const beforeContent = getEditorText();
-            renderUserFilters().then(( ) => {
-                if ( shouldMerge ) {
-                    setEditorText(threeWayMerge(beforeContent));
-                    userFiltersChanged({ changed: true });
-                }
-                cmEditor.clearHistory();
-                cmEditor.setSelection(selections[0].anchor, selections[0].head);
-                cmEditor.scrollTo(scroll.left, scroll.top);
-                cmEditor.endOperation();
-            });
+            vAPI.messaging.send('dashboard', {
+                what: 'readUserFilters',
+            }).then(details => {
+                if ( details instanceof Object === false || details.error ) { return; }
+                cmEditor.operation(( ) => {
+                    const scroll = cmEditor.getScrollInfo();
+                    const selections = cmEditor.listSelections();
+                    const shouldMerge = self.hasUnsavedData();
+                    const newContent = details.content.trim();
+                    cmEditor.setOption('trustedSource', details.trusted);
+                    qs$('#enableMyFilters input').checked = details.enabled;
+                    qs$('#trustMyFilters input').checked = details.trusted;
+                    if ( shouldMerge ) {
+                        const merged = threeWayMerge(newContent);
+                        originalState.filters = newContent;
+                        originalState.enabled = details.enabled;
+                        originalState.trusted = details.trusted;
+                        setEditorText(merged);
+                        userFiltersChanged({ changed: true });
+                    } else {
+                        setEditorText(newContent);
+                        userFiltersChanged({ changed: false });
+                        rememberCurrentState();
+                    }
+                    cmEditor.clearHistory();
+                    if ( selections.length !== 0 ) {
+                        cmEditor.setSelection(selections[0].anchor, selections[0].head);
+                    }
+                    cmEditor.scrollTo(scroll.left, scroll.top);
+                });
+            }).catch(( ) => { });
             break;
         }
         default:

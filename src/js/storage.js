@@ -169,12 +169,12 @@ import µb from './background.js';
     const usDefault = this.userSettingsDefault;
 
     const results = await Promise.all([
-        vAPI.storage.get(Object.assign(usDefault)),
+        vAPI.storage.get(Object.assign({}, usDefault)),
         vAPI.adminStorage.get('userSettings'),
     ]);
 
     const usUser = results[0] instanceof Object && results[0] ||
-                   Object.assign(usDefault);
+                   Object.assign({}, usDefault);
 
     if ( Array.isArray(results[1]) ) {
         const adminSettings = results[1];
@@ -283,7 +283,7 @@ import µb from './background.js';
 
     for ( const key in hsDefault ) {
         if ( Object.hasOwn(hsDefault, key) === false ) { continue; }
-        if ( Object.hasOwn(hsAdmin, name) ) { continue; }
+        if ( Object.hasOwn(hsAdmin, key) ) { continue; }
         if ( typeof hs[key] !== typeof hsDefault[key] ) { continue; }
         this.hiddenSettings[key] = hs[key];
     }
@@ -1007,9 +1007,13 @@ onBroadcast(msg => {
             ubolog(`loadFilterLists() Redirects/scriptlets ready at ${elapsed()}`);
             return this.getAvailableLists();
         }).then(lists => {
-            return onFilterListsReady(lists)
+            return onFilterListsReady(lists);
         }).then(( ) => {
             onDone();
+        }).catch(reason => {
+            loadingPromise = null;
+            vAPI.net.unsuspend({ all: true });
+            throw reason;
         });
         return loadingPromise;
     };

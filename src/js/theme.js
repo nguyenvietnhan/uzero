@@ -34,8 +34,10 @@ function getActualTheme(nominalTheme) {
     return theme;
 }
 
-function setTheme(theme, propagate = false) {
-    theme = getActualTheme(theme);
+let autoThemeMql = null;
+let autoThemeListener = null;
+
+function applyThemeClasses(theme, propagate = false) {
     let w = self;
     for (;;) {
         const rootcl = w.document.documentElement.classList;
@@ -51,6 +53,23 @@ function setTheme(theme, propagate = false) {
         w = w.parent;
         try { void w.document; } catch { return; }
     }
+}
+
+function setTheme(theme, propagate = false) {
+    if ( autoThemeMql !== null && autoThemeListener !== null ) {
+        autoThemeMql.removeEventListener('change', autoThemeListener);
+        autoThemeListener = null;
+    }
+    if ( theme === 'auto' && typeof self.matchMedia === 'function' ) {
+        autoThemeMql = self.matchMedia('(prefers-color-scheme: dark)');
+        if ( autoThemeMql instanceof Object ) {
+            autoThemeListener = ev => {
+                applyThemeClasses(ev.matches ? 'dark' : 'light', propagate);
+            };
+            autoThemeMql.addEventListener('change', autoThemeListener);
+        }
+    }
+    applyThemeClasses(getActualTheme(theme), propagate);
 }
 
 function setAccentColor(

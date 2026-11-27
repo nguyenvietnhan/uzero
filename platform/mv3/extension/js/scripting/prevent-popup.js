@@ -59,12 +59,16 @@
         return -1;
     };
 
+    const hrefLower = href.toLowerCase();
     const regexSearch = regexes => {
         for ( let i = 0; i < regexes.length; i += 2 ) {
-            if ( href.includes(regexes[i+0]) === false ) { continue; }
+            const token = regexes[i+0];
+            if ( token !== '' && hrefLower.includes(token.toLowerCase()) === false ) {
+                continue;
+            }
             const entries = JSON.parse(regexes[i+1]);
             for ( const entry of entries ) {
-                if ( entry.xto && hostnameSearch(entry.xto) ) { continue; }
+                if ( entry.xto && hostnameSearch(entry.xto) !== -1 ) { continue; }
                 if ( entry.to && hostnameSearch(entry.to) === -1 ) { continue; }
                 const re = new RegExp(entry.re, entry.f);
                 if ( re.test(href) === false ) { continue; }
@@ -72,7 +76,7 @@
             }
         }
         return -1;
-    }
+    };
 
     let shouldClose = false;
     for ( const { block } of preventPopupDetails ) {

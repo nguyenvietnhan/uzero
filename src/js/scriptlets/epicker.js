@@ -117,7 +117,7 @@ const highlightElements = function(elems, force) {
     const islands = [];
 
     for ( const elem of elems ) {
-        if ( elem === pickerFrame ) { continue; }
+        if ( elem === pickerFrame || elem === pickerContainer ) { continue; }
         targetElements.push(elem);
         const rect = getElementBoundingClientRect(elem);
         // Ignore offscreen areas
@@ -731,7 +731,7 @@ const filterToDOMInterface = (( ) => {
         }
         const out = [];
         for ( const elem of elems ) {
-            if ( elem === pickerFrame ) { continue; }
+            if ( elem === pickerFrame || elem === pickerContainer ) { continue; }
             out.push({ elem, raw, style: vAPI.hideStyle });
         }
         return out;
@@ -809,7 +809,7 @@ const filterToDOMInterface = (( ) => {
         if ( Array.isArray(lastResultset) === false ) { return; }
         const rootElem = document.documentElement;
         for ( const { elem, style } of lastResultset ) {
-            if ( elem === pickerFrame ) { continue; }
+            if ( elem === pickerFrame || elem === pickerContainer ) { continue; }
             if ( style === undefined ) { continue; }
             if ( elem === rootElem && style === vAPI.hideStyle ) { continue; }
             let styleToken = vAPI.epickerStyleProxies.get(style);
@@ -969,7 +969,7 @@ const filterElementAtPoint = function(mx, my, broad) {
 // With touch-driven devices, first highlight the element and remove only
 // when tapping again the highlighted area.
 
-const zapElementAtPoint = function(mx, my, options) {
+const zapElementAtPoint = function(mx, my, options = {}) {
     if ( options.highlight ) {
         const elem = elementFromPoint(mx, my);
         if ( elem ) {
@@ -1129,12 +1129,20 @@ const startPicker = function() {
 // Let's have the element picker code flushed from memory when no longer
 // in use: to ensure this, release all local references.
 
+let pendingPairingListener = null;
+
 const quitPicker = function() {
     self.removeEventListener('scroll', onViewportChanged, { passive: true });
     self.removeEventListener('resize', onViewportChanged, { passive: true });
     self.removeEventListener('keydown', onKeyPressed, true);
+    if ( pendingPairingListener !== null ) {
+        browser.runtime.onMessage.removeListener(pendingPairingListener);
+        pendingPairingListener = null;
+    }
     vAPI.shutdown.remove(quitPicker);
     if ( pickerFramePort ) {
+        pickerFramePort.onmessage = null;
+        pickerFramePort.onmessageerror = null;
         pickerFramePort.close();
         pickerFramePort = null;
     }
@@ -1317,8 +1325,10 @@ const bootstrap = async ( ) => {
         const iframe = document.createElement('iframe');
         iframe.setAttribute(pickerUniqueId, '');
         const onMessage = msg => {
+            if ( msg?.what !== 'elementPickerPairing' ) { return; }
             browser.runtime.onMessage.removeListener(onMessage);
-            if ( msg?.what !== 'elementPickerPairing' || msg?.succeed !== true ) {
+            pendingPairingListener = null;
+            if ( msg?.succeed !== true ) {
                 return resolve();
             }
             iframe.setAttribute('loaded', '');
@@ -1337,6 +1347,7 @@ const bootstrap = async ( ) => {
             );
             resolve(iframe);
         };
+        pendingPairingListener = onMessage;
         browser.runtime.onMessage.addListener(onMessage);
         shadowRoot.append(iframe);
         iframe.contentWindow.location = url.href;

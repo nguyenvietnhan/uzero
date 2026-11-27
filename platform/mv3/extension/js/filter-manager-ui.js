@@ -491,13 +491,13 @@ async function importFromText(text) {
             if ( bad ) { continue; }
             if ( hn.includes('/') ) { continue; }
             if ( hn.includes('*') ) { continue; }
-            if ( not ) { hostnames.length = 0; break; }
+            if ( not ) { hostnames.clear(); break; }
             hostnames.add(hn);
         }
         for ( const hn of hostnames ) {
             const selectors = hostnameToSelectorsMap.get(hn) || new Set();
             if ( selectors.size === 0 ) {
-                hostnameToSelectorsMap.set(hn, selectors)
+                hostnameToSelectorsMap.set(hn, selectors);
             }
             selectors.add(selector);
         }
@@ -596,7 +596,7 @@ async function startsSandboxEditor() {
             const text = await sendMessage({ what: 'getSandboxFilters' });
             await super.loadContent(text);
         }
-    }
+    };
 
     startsSandboxEditor.editor = new SandboxFilterEditor(qs$('#sandboxEditor .cm-container'));
     await startsSandboxEditor.editor.loadContent();
@@ -622,8 +622,9 @@ async function start() {
         if ( area !== undefined && area !== 'local' ) { return; }
         if ( Object.keys(changes).some(a => a.startsWith('site.')) ) {
             debounceRenderCustomFilters();
-        } else if ( changes.sandboxFilters ) {
-            startsSandboxEditor.editor.loadContent();
+        }
+        if ( changes.sandboxFilters ) {
+            startsSandboxEditor.editor?.loadContent();
         }
     });
 

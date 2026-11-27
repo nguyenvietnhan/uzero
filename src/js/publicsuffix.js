@@ -27,9 +27,9 @@ export default publicSuffix ? {
     getDomain(hostname) {
         if ( hostname === '' ) { return ''; }
         try {
-            return publicSuffix.getDomain(hostname, { allowUnknownSuffix: true }) ?? ''
+            return publicSuffix.getDomain(hostname, { allowUnknownSuffix: true }) ?? '';
         } catch {
-        };
+        }
         return '';
     },
 } : await import('../lib/publicsuffixlist/publicsuffixlist.js').then(module =>

@@ -356,13 +356,25 @@ const analyzeArrayBuffer = arrbuf => {
     const byteLength = arrbuf.byteLength;
     const uint32len = byteLength >>> 2;
     const uint32arr = new Uint32Array(arrbuf, 0, uint32len);
-    let notzeroCount = 0;
-    for ( let i = uint32len-1; i >= 0; i-- ) {
-        if ( uint32arr[i] === 0 ) { continue; }
-        notzeroCount = i + 1;
-        break;
+    const tailLen = byteLength & 0b11;
+    let end = 0;
+    if ( tailLen !== 0 ) {
+        const tailArr = new Uint8Array(arrbuf, uint32len << 2, tailLen);
+        for ( let i = tailLen - 1; i >= 0; i-- ) {
+            if ( tailArr[i] === 0 ) { continue; }
+            end = (uint32len << 2) + i + 1;
+            break;
+        }
     }
-    const end = notzeroCount + 1 <= uint32len ? notzeroCount << 2 : byteLength;
+    if ( end === 0 ) {
+        let notzeroCount = 0;
+        for ( let i = uint32len-1; i >= 0; i-- ) {
+            if ( uint32arr[i] === 0 ) { continue; }
+            notzeroCount = i + 1;
+            break;
+        }
+        end = notzeroCount << 2;
+    }
     const endUint32 = end >>> 2;
     const remUint8 = end & 0b11;
     const denseSize = endUint32 * 5 + (remUint8 ? remUint8 + 1 : 0);
@@ -532,9 +544,8 @@ const sparseArrayBufferFromStr = (sparseStr, arrbuf) => {
         uint32arr[i] = n;
     }
     if ( c === SENTINELCHARCODE ) {
-        i <<= 2;
-        const uint8arr = new Uint8Array(arrbuf, i);
-        for ( ; j < sparseLen; i++ ) {
+        const uint8arr = new Uint8Array(arrbuf, i << 2);
+        for ( let k = 0; j < sparseLen; k++ ) {
             c = input[j++];
             if ( c === SEPARATORCHARCODE ) { continue; }
             n = charCodeToInt[c];
@@ -545,7 +556,7 @@ const sparseArrayBufferFromStr = (sparseStr, arrbuf) => {
                 m *= NUMSAFECHARS;
                 n += m * charCodeToInt[c];
             }
-            uint8arr[i] = n;
+            uint8arr[k] = n;
         }
     }
 };
@@ -1114,7 +1125,7 @@ export const deserialize = s => {
             const lz4Util = new LZ4BlockJS();
             const uint8ArrayAfter = lz4Util.decode(lz4.data, 0, lz4.size);
             if ( uint8ArrayAfter ) {
-                s = textCodec.decode(new Uint8Array(uint8ArrayAfter));
+                s = textCodec.decode(uint8ArrayAfter);
             }
         }
     }

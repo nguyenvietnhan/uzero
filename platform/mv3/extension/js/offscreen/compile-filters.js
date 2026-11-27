@@ -47,11 +47,12 @@ function parseExpires(s) {
     if ( matches === null ) { return; }
     let updateAfter = parseInt(matches[1], 10);
     if ( updateAfter === 0 ) { return; }
-    if ( matches[2] === 'w' ) {
-        updateAfter *= 7 * 24;
-    } else if ( matches[2] === 'h' ) {
+    const unit = matches[2].toLowerCase();
+    if ( unit === 'w' ) {
+        updateAfter *= 7;
+    } else if ( unit === 'h' ) {
         updateAfter = Math.max(updateAfter, 4) / 24;
-    } else if ( matches[2] === 'm' ) {
+    } else if ( unit === 'm' ) {
         updateAfter = Math.max(updateAfter, 240) / 1440;
     }
     return updateAfter;
@@ -90,18 +91,18 @@ function extractMetadataFromList(content, fields) {
 function compileScriptletFilter(parser, output) {
     if ( parser.hasOptions() === false ) { return; }
     const exception = parser.isException();
-    const args = parser.getScriptletArgs();
+    const args = parser.getScriptletArgs() || [];
     const argsToken = JSON.stringify(args);
     for ( const { hn, not, bad } of parser.getExtFilterDomainIterator() ) {
         if ( bad ) { continue; }
-        if ( exception ) { continue; }
+        if ( exception && not ) { continue; }
         const details = output.get(argsToken) ?? {};
         if ( details.args === undefined ) {
             details.args = args;
             details.trustedSource = parser.options.trustedSource;
             output.set(argsToken, details);
         }
-        if ( not ) {
+        if ( exception || not ) {
             details.excludeMatches ??= [];
             details.excludeMatches.push(hn);
             continue;
@@ -321,7 +322,7 @@ export async function toMv3Data(rulesetid, compiledData) {
         }
     }
 
-    const output = {}
+    const output = {};
     if ( compiledData.dnrRules.length ) {
         output.dnrRules = minimizeRuleset(compiledData.dnrRules);
         output.dnrRules = minimizeRules(output.dnrRules);
@@ -359,7 +360,7 @@ async function updateList(list) {
         'Expires',
         'Homepage',
         'Title',
-    ])
+    ]);
     if ( /^https?:\/\/\S+/.test(metadata.homepage) === false ) {
         metadata.homepage = undefined;
     }
@@ -412,15 +413,21 @@ function mergeCompiledData(to, from) {
             for ( const [ fromSelector, fromDetails ] of from.specificCosmeticDetails ) {
                 const toDetails = to.specificCosmeticDetails.get(fromSelector);
                 if ( toDetails ) {
-                    if ( toDetails.matches?.length ) {
-                        toDetails.matches = toDetails.matches.concat(fromDetails.matches);
-                    } else {
-                        toDetails.matches = fromDetails.matches;
+                    if ( fromDetails.matches?.length ) {
+                        if ( toDetails.matches?.length ) {
+                            toDetails.matches = toDetails.matches[0] === '*' || fromDetails.matches[0] === '*'
+                                ? [ '*' ]
+                                : toDetails.matches.concat(fromDetails.matches);
+                        } else {
+                            toDetails.matches = fromDetails.matches;
+                        }
                     }
-                    if ( toDetails.excludeMatches?.length ) {
-                        toDetails.excludeMatches = toDetails.excludeMatches.concat(fromDetails.excludeMatches);
-                    } else {
-                        toDetails.excludeMatches = fromDetails.excludeMatches;
+                    if ( fromDetails.excludeMatches?.length ) {
+                        if ( toDetails.excludeMatches?.length ) {
+                            toDetails.excludeMatches = toDetails.excludeMatches.concat(fromDetails.excludeMatches);
+                        } else {
+                            toDetails.excludeMatches = fromDetails.excludeMatches;
+                        }
                     }
                 } else {
                     to.specificCosmeticDetails.set(fromSelector, fromDetails);
@@ -436,15 +443,21 @@ function mergeCompiledData(to, from) {
                 const toDetails = to.scriptletDetails.get(fromKey);
                 if ( toDetails ) {
                     toDetails.trustedSource ||= fromDetails.trustedSource;
-                    if ( toDetails.matches?.length ) {
-                        toDetails.matches = toDetails.matches.concat(fromDetails.matches);
-                    } else {
-                        toDetails.matches = fromDetails.matches;
+                    if ( fromDetails.matches?.length ) {
+                        if ( toDetails.matches?.length ) {
+                            toDetails.matches = toDetails.matches[0] === '*' || fromDetails.matches[0] === '*'
+                                ? [ '*' ]
+                                : toDetails.matches.concat(fromDetails.matches);
+                        } else {
+                            toDetails.matches = fromDetails.matches;
+                        }
                     }
-                    if ( toDetails.excludeMatches?.length ) {
-                        toDetails.excludeMatches = toDetails.excludeMatches.concat(fromDetails.excludeMatches);
-                    } else {
-                        toDetails.excludeMatches = fromDetails.excludeMatches;
+                    if ( fromDetails.excludeMatches?.length ) {
+                        if ( toDetails.excludeMatches?.length ) {
+                            toDetails.excludeMatches = toDetails.excludeMatches.concat(fromDetails.excludeMatches);
+                        } else {
+                            toDetails.excludeMatches = fromDetails.excludeMatches;
+                        }
                     }
                 } else {
                     to.scriptletDetails.set(fromKey, fromDetails);
@@ -495,38 +508,42 @@ async function compileSandboxFilters() {
 /******************************************************************************/
 
 (async ( ) => {
-    makeScriptlets.init(builtinScriptlets);
-    const [
-        sandboxResult,
-        importedResult,
-    ] = await Promise.all([
-        compileSandboxFilters(),
-        compileImportedList(),
-    ]);
-    const sandboxCompiled = await toMv3Data('sandbox', sandboxResult) ?? {};
-    const importedCompiled = await toMv3Data('imported', importedResult) ?? {};
     const msg = {
         what: 'compileFilters:result',
         sandbox: {},
         imported: {},
     };
-    if ( sandboxCompiled.isolated?.length ) {
-        msg.sandbox.ISOLATED = sandboxCompiled.isolated;
-    }
-    if ( sandboxCompiled.main?.length ) {
-        msg.sandbox.MAIN = sandboxCompiled.main;
-    }
-    if ( sandboxCompiled.dnrRules?.length ) {
-        msg.sandbox.dnrRules = sandboxCompiled.dnrRules;
-    }
-    if ( importedCompiled.isolated?.length ) {
-        msg.imported.ISOLATED = importedCompiled.isolated;
-    }
-    if ( importedCompiled.main?.length ) {
-        msg.imported.MAIN = importedCompiled.main;
-    }
-    if ( importedCompiled.dnrRules?.length ) {
-        msg.imported.dnrRules = importedCompiled.dnrRules;
+    try {
+        makeScriptlets.init(builtinScriptlets);
+        const [
+            sandboxResult,
+            importedResult,
+        ] = await Promise.all([
+            compileSandboxFilters(),
+            compileImportedList(),
+        ]);
+        const sandboxCompiled = await toMv3Data('sandbox', sandboxResult) ?? {};
+        const importedCompiled = await toMv3Data('imported', importedResult) ?? {};
+        if ( sandboxCompiled.isolated?.length ) {
+            msg.sandbox.ISOLATED = sandboxCompiled.isolated;
+        }
+        if ( sandboxCompiled.main?.length ) {
+            msg.sandbox.MAIN = sandboxCompiled.main;
+        }
+        if ( sandboxCompiled.dnrRules?.length ) {
+            msg.sandbox.dnrRules = sandboxCompiled.dnrRules;
+        }
+        if ( importedCompiled.isolated?.length ) {
+            msg.imported.ISOLATED = importedCompiled.isolated;
+        }
+        if ( importedCompiled.main?.length ) {
+            msg.imported.MAIN = importedCompiled.main;
+        }
+        if ( importedCompiled.dnrRules?.length ) {
+            msg.imported.dnrRules = importedCompiled.dnrRules;
+        }
+    } catch (reason) {
+        msg.error = `${reason}`;
     }
     browser.runtime.sendMessage(msg);
 })();

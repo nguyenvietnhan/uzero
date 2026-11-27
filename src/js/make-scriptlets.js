@@ -116,6 +116,8 @@ function compileBroadExclusion(details) {
                 refs.add(0);
                 continue;
             }
+            worldDetails.hasEntities ||= hn.endsWith('.*') || hn.endsWith('.*>>');
+            worldDetails.hasAncestors ||= hn.endsWith('>>');
             const refs = worldDetails.hostnames.get(hn) ?? new Set();
             if ( refs.size === 0 ) {
                 worldDetails.hostnames.set(hn, refs);
@@ -200,7 +202,7 @@ export function compile(rulesetId, details) {
             }
             const isEntity = hn.endsWith('.*') || hn.endsWith('.*>>');
             worldDetails.hasEntities ||= isEntity;
-            const isAncestor = hn.endsWith('>>')
+            const isAncestor = hn.endsWith('>>');
             worldDetails.hasAncestors ||= isAncestor;
             if ( isEntity || isAncestor ) {
                 worldDetails.matches.clear();
@@ -226,6 +228,8 @@ export function compile(rulesetId, details) {
                 worldDetails.regexesOrPaths.get(hn).add(~arglistIndex);
                 continue;
             }
+            worldDetails.hasEntities ||= hn.endsWith('.*') || hn.endsWith('.*>>');
+            worldDetails.hasAncestors ||= hn.endsWith('>>');
             if ( worldDetails.hostnames.has(hn) === false ) {
                 worldDetails.hostnames.set(hn, new Set());
             }
@@ -333,13 +337,13 @@ export function importScriptlet(details) {
     resourceDetails.set(name, entry);
     if ( Array.isArray(details.aliases) ) {
         for ( const alias of details.aliases ) {
-            resourceAliases.set(alias, funcName);
+            resourceAliases.set(alias, name);
         }
     } else if ( typeof details.alias === 'string' ) {
-        resourceAliases.set(details.alias, funcName);
+        resourceAliases.set(details.alias, name);
     } else if ( Array.isArray(details.alias) ) {
         for ( const alias of details.alias ) {
-            resourceAliases.set(alias, funcName);
+            resourceAliases.set(alias, name);
         }
     }
 }

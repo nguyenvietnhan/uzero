@@ -844,9 +844,18 @@ vAPI.DOMFilterer = class {
 
     const stop = function() {
         document.removeEventListener('error', onResourceFailed, true);
+        iframeSourceObserver.disconnect();
         if ( processTimer !== undefined ) {
             clearTimeout(processTimer);
+            processTimer = undefined;
         }
+        if ( cachedBlockedSetTimer !== undefined ) {
+            clearTimeout(cachedBlockedSetTimer);
+            cachedBlockedSetTimer = undefined;
+        }
+        toCollapse.clear();
+        toProcess.length = 0;
+        toFilter.length = 0;
         if ( vAPI.domWatcher instanceof Object ) {
             vAPI.domWatcher.removeListener(domWatcherInterface);
         }
@@ -1170,15 +1179,21 @@ vAPI.DOMFilterer = class {
             childList: true,
             subtree: true
         });
+        vAPI.shutdown.add(stop);
     };
 
     const stop = ( ) => {
         stopped = true;
         pendingLists.length = 0;
+        queriedHashes.clear();
+        newHashes.clear();
         surveyTimer.clear();
         if ( domObserver ) {
             domObserver.disconnect();
             domObserver = undefined;
+        }
+        if ( self.vAPI?.shutdown ) {
+            self.vAPI.shutdown.remove(stop);
         }
         if ( self.vAPI?.domSurveyor ) {
             self.vAPI.domSurveyor = null;

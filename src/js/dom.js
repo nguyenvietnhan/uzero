@@ -126,14 +126,14 @@ class dom {
             callback = subtarget;
             subtarget = undefined;
             if ( typeof options === 'boolean' ) {
-                options = { capture: true };
+                options = { capture: options };
             }
         } else {
             callback = makeEventHandler(subtarget, callback);
             if ( options === undefined || typeof options === 'boolean' ) {
                 options = { capture: true };
             } else {
-                options.capture = true;
+                options = Object.assign({}, options, { capture: true });
             }
         }
         const targets = target instanceof Window || target instanceof Document
@@ -147,7 +147,7 @@ class dom {
     static off(target, type, callback, options) {
         if ( typeof callback !== 'function' ) { return; }
         if ( typeof options === 'boolean' ) {
-            options = { capture: true };
+            options = { capture: options };
         }
         const targets = target instanceof Window || target instanceof Document
             ? [ target ]

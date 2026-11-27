@@ -97,7 +97,7 @@ function processDeclarativeSimple(node, out) {
         simpleDeclarativeStr = safeGroupSelectors(simpleDeclarativeSet);
     }
     if (
-        (node === document || node.matches(simpleDeclarativeStr) === false) &&
+        (node === document || safeMatchSelector(simpleDeclarativeStr, node) === false) &&
         (hasSelector(simpleDeclarativeStr, node) === false)
     ) {
         return;
@@ -311,6 +311,8 @@ vAPI.domWatcher.addListener(handlers);
 
 /******************************************************************************/
 
+const browser = globalThis.browser ?? globalThis.chrome;
+
 const broadcastHandler = msg => {
     if ( msg.what === 'loggerDisabled' ) {
         shutdown();
@@ -318,6 +320,7 @@ const broadcastHandler = msg => {
 };
 
 browser.runtime.onMessage.addListener(broadcastHandler);
+vAPI.shutdown.add(shutdown);
 
 /******************************************************************************/
 
@@ -326,6 +329,7 @@ function shutdown() {
     processTimer.clear();
     attributeObserver.disconnect();
     if ( typeof vAPI !== 'object' ) { return; }
+    vAPI.shutdown.remove(shutdown);
     if ( vAPI.domFilterer instanceof Object ) {
         vAPI.domFilterer.removeListener(handlers);
     }

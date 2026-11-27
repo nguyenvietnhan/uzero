@@ -102,6 +102,10 @@ class PSelectorIfTask extends PSelectorTask {
         super();
         this.pselector = new PSelector(filterer, task[1]);
     }
+    destructor() {
+        super.destructor();
+        this.pselector.destructor();
+    }
     transpose(node, output) {
         if ( this.pselector.test(node) === this.target ) {
             output.push(node);
@@ -197,23 +201,47 @@ class PSelectorMatchesMediaTask extends PSelectorTask {
 class PSelectorMatchesPathTask extends PSelectorTask {
     constructor(filterer, task) {
         super();
-        this.filterer = filterer;
+        this.filterer = filterer instanceof Object ? filterer : null;
         this.needle = regexFromString(
             task[1].replace(/\P{ASCII}/gu, s => encodeURIComponent(s))
         );
-        if ( PSelectorMatchesPathTask.#listener ) { return; }
-        PSelectorMatchesPathTask.#listener = true;
-        if ( Boolean(self.navigation) === false ) { return; }
-        self.navigation.addEventListener('navigate', ( ) => {
-            this.filterer.uBOL_DOMChanged();
-        });
+        if ( this.filterer === null || Boolean(self.navigation) === false ) {
+            return;
+        }
+        PSelectorMatchesPathTask.#tasks.add(this);
+        if ( PSelectorMatchesPathTask.#handler !== undefined ) { return; }
+        PSelectorMatchesPathTask.#handler = ( ) => {
+            const notified = new Set();
+            for ( const item of PSelectorMatchesPathTask.#tasks ) {
+                if ( item.filterer === null || notified.has(item.filterer) ) {
+                    continue;
+                }
+                notified.add(item.filterer);
+                item.filterer.uBOL_DOMChanged();
+            }
+        };
+        self.navigation.addEventListener('navigate', PSelectorMatchesPathTask.#handler);
+    }
+    destructor() {
+        super.destructor();
+        PSelectorMatchesPathTask.#tasks.delete(this);
+        this.filterer = null;
+        if (
+            PSelectorMatchesPathTask.#tasks.size === 0 &&
+            PSelectorMatchesPathTask.#handler !== undefined &&
+            Boolean(self.navigation)
+        ) {
+            self.navigation.removeEventListener('navigate', PSelectorMatchesPathTask.#handler);
+            PSelectorMatchesPathTask.#handler = undefined;
+        }
     }
     transpose(node, output) {
         if ( this.needle.test(self.location.pathname + self.location.search) ) {
             output.push(node);
         }
     }
-    static #listener;
+    static #tasks = new Set();
+    static #handler;
 }
 
 /******************************************************************************/
@@ -705,7 +733,9 @@ class ProceduralFilterer {
                 arg === '' ? this.hideStyle : arg
             );
             for ( const node of nodes ) {
-                node.setAttribute(styleToken, '');
+                if ( node.hasAttribute(styleToken) === false ) {
+                    node.setAttribute(styleToken, '');
+                }
                 this.styledNodes.add(node);
             }
             break;
@@ -731,7 +761,7 @@ class ProceduralFilterer {
             const reClass = regexFromString(arg, true);
             for ( const node of nodes ) {
                 const cl = node.classList;
-                for ( const name of cl.values() ) {
+                for ( const name of Array.from(cl) ) {
                     if ( reClass.test(name) === false ) { continue; }
                     cl.remove(name);
                 }
@@ -807,10 +837,10 @@ self.ProceduralFiltererAPI = class {
             let style;
             if ( Array.isArray(action) ) {
                 if ( action[0] !== 'style' ) { return; }
-                selector = selector || details.selector;
                 style = action[1];
             }
-            if ( mq === undefined && style === undefined && selector === undefined ) { return; }
+            selector = selector || details.selector;
+            if ( !selector || (mq === undefined && style === undefined) ) { return; }
             if ( mq === undefined ) {
                 return `${selector}\n{${style}}`;
             }

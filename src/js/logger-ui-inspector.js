@@ -410,7 +410,8 @@ const startDialog = (( ) => {
                 what: 'reloadTab',
                 tabId: inspectedTabId,
             });
-            return stop();
+            self.logger.modalDialog.destroy();
+            return;
         }
     };
 
@@ -458,6 +459,7 @@ const startDialog = (( ) => {
     };
 
     const stop = function() {
+        if ( dialog === undefined ) { return; }
         inputTimer.off();
         showInteractive();
         textarea.removeEventListener('input', onInputChanged);

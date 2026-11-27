@@ -27,12 +27,15 @@ import { safeSelf } from './safe-self.js';
 /******************************************************************************/
 
 export function getAllLocalStorageFn(which = 'localStorage') {
-    const storage = self[which];
     const out = [];
-    for ( let i = 0; i < storage.length; i++ ) {
-        const key = storage.key(i);
-        const value = storage.getItem(key);
-        return { key, value };
+    try {
+        const storage = self[which];
+        for ( let i = 0; i < storage.length; i++ ) {
+            const key = storage.key(i);
+            const value = storage.getItem(key);
+            out.push({ key, value });
+        }
+    } catch {
     }
     return out;
 }
@@ -142,7 +145,7 @@ registerScriptlet(setLocalStorageItemFn, {
 
 export function setLocalStorageItem(key = '', value = '', ...varargs) {
     const safe = safeSelf();
-    const options = safe.parseVarargs(varargs)
+    const options = safe.parseVarargs(varargs);
     setLocalStorageItemFn('local', false, key, value, options);
 }
 registerScriptlet(setLocalStorageItem, {
@@ -156,7 +159,7 @@ registerScriptlet(setLocalStorageItem, {
 
 export function setSessionStorageItem(key = '', value = '', ...varargs) {
     const safe = safeSelf();
-    const options = safe.parseVarargs(varargs)
+    const options = safe.parseVarargs(varargs);
     setLocalStorageItemFn('session', false, key, value, options);
 }
 registerScriptlet(setSessionStorageItem, {
@@ -181,7 +184,7 @@ registerScriptlet(setSessionStorageItem, {
 
 export function trustedSetLocalStorageItem(key = '', value = '', ...varargs) {
     const safe = safeSelf();
-    const options = safe.parseVarargs(varargs)
+    const options = safe.parseVarargs(varargs);
     setLocalStorageItemFn('local', true, key, value, options);
 }
 registerScriptlet(trustedSetLocalStorageItem, {
@@ -196,7 +199,7 @@ registerScriptlet(trustedSetLocalStorageItem, {
 
 export function trustedSetSessionStorageItem(key = '', value = '', ...varargs) {
     const safe = safeSelf();
-    const options = safe.parseVarargs(varargs)
+    const options = safe.parseVarargs(varargs);
     setLocalStorageItemFn('session', true, key, value, options);
 }
 registerScriptlet(trustedSetSessionStorageItem, {

@@ -88,4 +88,4 @@ export class ModeEditor {
     };
 
     ioAccept = '.json,application/json';
-};
+}

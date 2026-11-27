@@ -26,7 +26,7 @@ import webext from './webext.js';
 /******************************************************************************/
 
 export const tabDict = new Map();
-export const TAB_ID_NONE = browser.tabs.TAB_ID_NONE
+export const TAB_ID_NONE = browser.tabs.TAB_ID_NONE;
 
 const listeners = new Set();
 const reIsHTTP = /^https?:\/\//;
@@ -212,7 +212,7 @@ export function getAncestors(details) {
         out.push({ frameId: frameData.frameId, url: frameData.url });
         frameId = frameData.parentId;
     } while ( frameId !== -1 );
-    return out.slice(1).filter(a => isHTTP(a));
+    return out.slice(1).filter(a => isHTTP(a.url));
 }
 
 export function getTopURL(tabId) {

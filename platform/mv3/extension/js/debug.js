@@ -76,7 +76,7 @@ const consoleAdd = (...args) => {
     }
     consoleTruncate();
     sessionWrite('console', getConsoleOutput());
-}
+};
 
 export const ubolLog = (...args) => {
     // Do not pollute dev console in stable releases.
@@ -200,11 +200,14 @@ const matchedRuleListener = ruleInfo => {
 
 export const toggleDeveloperMode = state => {
     if ( isSideloaded !== true ) { return; }
-    if ( isModern === false ) { return; } 
+    if ( isModern === false ) { return; }
     if ( state ) {
         dnr.onRuleMatchedDebug.addListener(matchedRuleListener);
     } else {
         dnr.onRuleMatchedDebug.removeListener(matchedRuleListener);
+        rulesets.clear();
+        matchedRules.fill(null);
+        writePtr = 0;
     }
 };
 

@@ -96,7 +96,7 @@ export function makeCosmeticScripts(rulesetId, mapin) {
             .filter(a => a[0].startsWith('/') && a[0].endsWith('/'))
             .map(a => {
                 const restr = a[0].slice(1,-1);
-                return [ literalStrFromRegex(restr).slice(0,8), restr, a[1] ]
+                return [ literalStrFromRegex(restr).slice(0,8), restr, a[1] ];
             }).flat(),
     };
 

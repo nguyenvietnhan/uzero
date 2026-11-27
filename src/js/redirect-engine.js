@@ -119,7 +119,7 @@ class RedirectEntry {
         // https://github.com/uBlockOrigin/uBlock-issues/issues/701
         if ( this.data === '' ) {
             const mime = typeToMimeMap.get(fctxt.type);
-            if ( mime === '' ) { return; }
+            if ( !mime ) { return; }
             return `data:${mime},`;
         }
         if ( this.data.startsWith('data:') === false ) {

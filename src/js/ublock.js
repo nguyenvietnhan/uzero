@@ -48,11 +48,11 @@ import µb from './background.js';
 
 µb.isTrustedSite = function(url) {
     return this.trustedSites.isTrusted(url);
-}
+};
 
 µb.isNotTrustedSite = function(url) {
     return this.trustedSites.isTrusted(url) === false;
-}
+};
 
 µb.toggleTrustedStatus = function(url, scope, state) {
     const r = µb.trustedSites.toggle(url, scope, state);
@@ -60,7 +60,7 @@ import µb from './background.js';
     µb.saveWhitelist();
     filteringBehaviorChanged({ hostname: hostnameFromURI(url) });
     return r;
-}
+};
 
 /******************************************************************************/
 
@@ -334,7 +334,7 @@ import µb from './background.js';
     );
 
     if ( changed ) {
-        this.savePermanentFirewallRules();
+        this.savePermanentURLFilteringRules();
     }
 };
 

@@ -141,7 +141,7 @@ function preventClipboardWrite(matches = '', ...varargs) {
             once: true,
             capture: true,
         });
-    }, 'interactive')
+    }, 'interactive');
 }
 registerScriptlet(preventClipboardWrite, {
     name: 'prevent-clipboard-write.js',

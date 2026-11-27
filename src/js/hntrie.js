@@ -349,12 +349,12 @@ class HNTrieContainer {
     addJS(iroot) {
         let lhnchar = this.buf[255];
         if ( lhnchar === 0 ) { return 0; }
-        // grow buffer if needed
+        // grow buffer if needed (up to 3 cells = 36 bytes for 255-byte needles or splits)
         if (
-            (this.buf32[CHAR0_SLOT] - this.buf32[TRIE1_SLOT]) < 24 ||
+            (this.buf32[CHAR0_SLOT] - this.buf32[TRIE1_SLOT]) < 36 ||
             (this.buf.length - this.buf32[CHAR1_SLOT]) < 256
         ) {
-            this.growBuf(24, 256);
+            this.growBuf(36, 256);
         }
         let icell = this.buf32[iroot+0];
         // special case: first node in trie
@@ -474,8 +474,8 @@ class HNTrieContainer {
             }
             this.buf32.set(selfie.buf32);
         } else {
-            this.buf32 = selfie.buf32;
-            this.buf = new Uint8Array(this.buf32.buffer);
+            this.reallocateBuf(byteLength);
+            this.buf32.set(selfie.buf32);
         }
         // https://github.com/uBlockOrigin/uBlock-issues/issues/2925
         this.buf[255] = 0;
@@ -564,7 +564,7 @@ class HNTrieContainer {
         const instance = await WebAssembly.instantiate(module, {
             imports: {
                 memory,
-                growBuf: this.growBuf.bind(this, 24, 256)
+                growBuf: this.growBuf.bind(this, 36, 256)
             }
         });
         if ( instance instanceof WebAssembly.Instance === false ) { return false; }
@@ -579,7 +579,16 @@ class HNTrieContainer {
         this.buf = buf;
         this.buf32 = new Uint32Array(this.buf.buffer);
         this.matches = this.matchesWASM = instance.exports.matches;
-        this.add = this.addWASM = instance.exports.add;
+        const wasmAdd = instance.exports.add;
+        this.add = this.addWASM = iroot => {
+            if (
+                (this.buf32[CHAR0_SLOT] - this.buf32[TRIE1_SLOT]) < 36 ||
+                (this.buf.length - this.buf32[CHAR1_SLOT]) < 256
+            ) {
+                this.growBuf(36, 256);
+            }
+            return wasmAdd(iroot);
+        };
         return true;
     }
 
@@ -650,7 +659,7 @@ class HNTrieContainer {
     shrinkBuf() {
         // Can't shrink WebAssembly.Memory
         if ( this.wasmMemory !== null ) { return; }
-        const char0 = this.buf32[TRIE1_SLOT] + 24;
+        const char0 = this.buf32[TRIE1_SLOT] + 36;
         const char1 = char0 + this.buf32[CHAR1_SLOT] - this.buf32[CHAR0_SLOT];
         const bufLen = char1 + 256;
         this.resizeBuf(bufLen, char0);

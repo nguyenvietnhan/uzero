@@ -154,7 +154,7 @@ export function startCustomFilters(tabId, frameId) {
         injectImmediately: true,
     }).catch(reason => {
         ubolErr(`startCustomFilters/${reason}`);
-    })
+    });
 }
 
 export function terminateCustomFilters(tabId, frameId) {
@@ -164,7 +164,7 @@ export function terminateCustomFilters(tabId, frameId) {
         injectImmediately: true,
     }).catch(reason => {
         ubolErr(`terminateCustomFilters/${reason}`);
-    })
+    });
 }
 
 /******************************************************************************/
@@ -318,5 +318,5 @@ export function setSandboxFilters(text = '') {
     text = text.trim();
     return text !== ''
         ? localWrite('sandboxFilters', text)
-        : localRemove('sandboxFilters')
+        : localRemove('sandboxFilters');
 }

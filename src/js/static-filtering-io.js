@@ -93,9 +93,14 @@ class CompiledListReader {
         while ( match !== null ) {
             const sectionId = match[1];
             const beg = match.index + match[0].length;
-            const end = raw.indexOf(blockEndPrefix + sectionId, beg);
+            const endMarker = blockEndPrefix + sectionId;
+            let end = raw.startsWith(endMarker, beg)
+                ? beg
+                : raw.indexOf(`\n${endMarker}`, beg);
+            if ( end === -1 ) { break; }
+            if ( end > beg ) { end += 1; }
             this.blocks.set(sectionId, raw.slice(beg, end));
-            reBlockStart.lastIndex = end;
+            reBlockStart.lastIndex = end + endMarker.length;
             match = reBlockStart.exec(raw);
         }
         if ( blockId !== undefined ) {

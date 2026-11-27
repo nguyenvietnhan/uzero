@@ -65,7 +65,7 @@ export class ReadOnlyDNREditor extends DNREditor {
         const fragment = template.content.cloneNode(true);
         const root = fragment.querySelector('.summary-panel');
         root.textContent = i18n$('dnrRulesCountInfo')
-            .replace('{count}', (this.count || 0).toLocaleString())
+            .replace('{count}', (this.count || 0).toLocaleString());
         editor.updateSummaryPanel(root);
     }
 
@@ -76,4 +76,4 @@ export class ReadOnlyDNREditor extends DNREditor {
     exportToFile(text) {
         return super.exportToFile(text, `${this.id}-dnr-ruleset.json`);
     }
-};
+}

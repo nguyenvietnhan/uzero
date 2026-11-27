@@ -33,6 +33,8 @@ if ( vAPI.domFilterer instanceof Object === false ) { return; }
 if ( vAPI.inspectorFrame ) { return; }
 vAPI.inspectorFrame = true;
 
+const browser = globalThis.browser ?? globalThis.chrome;
+
 const inspectorUniqueId = vAPI.randomToken();
 
 const nodeToIdMap = new WeakMap(); // No need to iterate
@@ -317,12 +319,15 @@ const domLayout = (( ) => {
     // API
 
     const getLayout = ( ) => {
+        shutdown();
         cosmeticFilterMapper.reset();
-        mutationObserver = new MutationObserver(onMutationObserved);
-        mutationObserver.observe(document.body, {
-            childList: true,
-            subtree: true
-        });
+        if ( document.body !== null ) {
+            mutationObserver = new MutationObserver(onMutationObserved);
+            mutationObserver.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        }
 
         return {
             what: 'domLayoutFull',
@@ -648,13 +653,19 @@ const startInspector = ( ) => {
     } else {
         onReady();
     }
+    vAPI.shutdown.add(shutdownInspector);
 };
 
 /******************************************************************************/
 
 const shutdownInspector = ( ) => {
+    vAPI.shutdown.remove(shutdownInspector);
     cosmeticFilterMapper.shutdown();
     domLayout.shutdown();
+    roRedNodes.clear();
+    rwRedNodes.clear();
+    rwGreenNodes.clear();
+    blueNodes = [];
     window.removeEventListener('scroll', onScrolled, {
         capture: true,
         passive: true,

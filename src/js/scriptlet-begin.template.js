@@ -36,7 +36,7 @@ if ( typeof $SCRIPTLET_GLOBALS$ !== 'undefined' && self.$SCRIPTLET_GLOBALS$ === 
 
 /******************************************************************************/
 
-self.$scriptletFunctions$
+self.$scriptletFunctions$;
 
 /******************************************************************************/
 

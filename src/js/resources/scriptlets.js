@@ -624,10 +624,11 @@ function webrtcIf(
     const log = console.log.bind(console);
     const neuteredPeerConnections = new WeakSet();
     const isGoodConfig = function(instance, config) {
-        if ( neuteredPeerConnections.has(instance) ) { return false; }
+        if ( instance && neuteredPeerConnections.has(instance) ) { return false; }
         if ( config instanceof Object === false ) { return true; }
         if ( Array.isArray(config.iceServers) === false ) { return true; }
         for ( const server of config.iceServers ) {
+            if ( server instanceof Object === false ) { continue; }
             const urls = typeof server.urls === 'string'
                 ? [ server.urls ]
                 : server.urls;
@@ -643,7 +644,6 @@ function webrtcIf(
                 if ( reGood.test(server.credential) ) { return true; }
             }
         }
-        neuteredPeerConnections.add(instance);
         return false;
     };
     const peerConnectionCtor = window[rtcName];
@@ -651,7 +651,7 @@ function webrtcIf(
     peerConnectionProto.createDataChannel =
         new Proxy(peerConnectionProto.createDataChannel, {
             apply: function(target, thisArg, args) {
-                if ( isGoodConfig(target, args[1]) === false ) {
+                if ( isGoodConfig(thisArg, args[1]) === false ) {
                     log('uBO:', args[1]);
                     return Reflect.apply(target, thisArg, args.slice(0, 1));
                 }
@@ -661,9 +661,11 @@ function webrtcIf(
     window[rtcName] =
         new Proxy(peerConnectionCtor, {
             construct: function(target, args) {
-                if ( isGoodConfig(target, args[0]) === false ) {
+                if ( isGoodConfig(null, args[0]) === false ) {
                     log('uBO:', args[0]);
-                    return Reflect.construct(target);
+                    const instance = Reflect.construct(target, []);
+                    neuteredPeerConnections.add(instance);
+                    return instance;
                 }
                 return Reflect.construct(target, args);
             }
@@ -922,8 +924,8 @@ builtinScriptlets.push({
 // https://github.com/uBlockOrigin/uAssets/issues/8
 function alertBuster() {
     window.alert = new Proxy(window.alert, {
-        apply: function(a) {
-            console.info(a);
+        apply: function(target, thisArg, args) {
+            console.info(args[0]);
         },
         get(target, prop) {
             if ( prop === 'toString' ) {
@@ -1156,19 +1158,19 @@ function m3uPrune(
         }
         toLog.push(`\t${lines[i]}`);
         lines[i] = undefined; i += 1;
-        if ( lines[i].startsWith('#EXT-X-ASSET:CAID') ) {
+        if ( i < lines.length && lines[i].startsWith('#EXT-X-ASSET:CAID') ) {
             toLog.push(`\t${lines[i]}`);
             lines[i] = undefined; i += 1;
         }
-        if ( lines[i].startsWith('#EXT-X-SCTE35:') ) {
+        if ( i < lines.length && lines[i].startsWith('#EXT-X-SCTE35:') ) {
             toLog.push(`\t${lines[i]}`);
             lines[i] = undefined; i += 1;
         }
-        if ( lines[i].startsWith('#EXT-X-CUE-IN') ) {
+        if ( i < lines.length && lines[i].startsWith('#EXT-X-CUE-IN') ) {
             toLog.push(`\t${lines[i]}`);
             lines[i] = undefined; i += 1;
         }
-        if ( lines[i].startsWith('#EXT-X-SCTE35:') ) {
+        if ( i < lines.length && lines[i].startsWith('#EXT-X-SCTE35:') ) {
             toLog.push(`\t${lines[i]}`);
             lines[i] = undefined; i += 1;
         }
@@ -1176,10 +1178,11 @@ function m3uPrune(
     };
     const pruneInfBlock = (lines, i) => {
         if ( lines[i].startsWith('#EXTINF') === false ) { return false; }
+        if ( i + 1 >= lines.length ) { return false; }
         if ( reM3u.test(lines[i+1]) === false ) { return false; }
         toLog.push('Discarding', `\t${lines[i]}, \t${lines[i+1]}`);
         lines[i] = lines[i+1] = undefined; i += 2;
-        if ( lines[i].startsWith('#EXT-X-DISCONTINUITY') ) {
+        if ( i < lines.length && lines[i].startsWith('#EXT-X-DISCONTINUITY') ) {
             toLog.push(`\t${lines[i]}`);
             lines[i] = undefined; i += 1;
         }
@@ -1191,6 +1194,7 @@ function m3uPrune(
             safe.uboLog(` Content:\n${text}`);
             return text;
         }
+        toLog.length = 0;
         if ( reM3u.multiline ) {
             reM3u.lastIndex = 0;
             for (;;) {
@@ -1215,12 +1219,13 @@ function m3uPrune(
                 ) {
                     const endOfLine = /^[^\n\r]+/.exec(after);
                     if ( endOfLine !== null ) {
-                        after = after.slice(endOfLine.index);
-                        discard += discard + endOfLine[0];
+                        after = after.slice(endOfLine[0].length);
+                        discard += endOfLine[0];
                     }
                 }
-                text = before.trim() + '\n' + after.trim();
-                reM3u.lastIndex = before.length + 1;
+                const trimmedBefore = before.trim();
+                text = trimmedBefore + '\n' + after.trim();
+                reM3u.lastIndex = trimmedBefore.length + 1;
                 toLog.push('Discarding', ...safe.String_split.call(discard, /\n+/).map(s => `\t${s}`));
                 if ( reM3u.global === false ) { break; }
             }
@@ -1242,6 +1247,7 @@ function m3uPrune(
     proxyApplyFn('fetch', async function fetch(context) {
         const args = context.callArgs;
         const fetchPromise = context.reflect();
+        reUrl.lastIndex = 0;
         if ( reUrl.test(urlFromArg(args[0])) === false ) { return fetchPromise; }
         const responseBefore = await fetchPromise;
         const responseClone = responseBefore.clone();
@@ -1260,11 +1266,13 @@ function m3uPrune(
         if ( toLog.length !== 0 ) {
             toLog.unshift(logPrefix);
             safe.uboLog(toLog.join('\n'));
+            toLog.length = 0;
         }
         return responseAfter;
-    })
+    });
     self.XMLHttpRequest.prototype.open = new Proxy(self.XMLHttpRequest.prototype.open, {
-        apply: async (target, thisArg, args) => {
+        apply: (target, thisArg, args) => {
+            reUrl.lastIndex = 0;
             if ( reUrl.test(urlFromArg(args[1])) === false ) {
                 return Reflect.apply(target, thisArg, args);
             }
@@ -1280,6 +1288,7 @@ function m3uPrune(
                 if ( toLog.length !== 0 ) {
                     toLog.unshift(logPrefix);
                     safe.uboLog(toLog.join('\n'));
+                    toLog.length = 0;
                 }
             });
             return Reflect.apply(target, thisArg, args);
@@ -1999,7 +2008,7 @@ function trustedPreventDomBypass(
     proxyApplyFn(methodPath, function(context) {
         const elems = new Set(context.callArgs.filter(e => e instanceof HTMLElement));
         const r = context.reflect();
-        if ( elems.length === 0 ) { return r; }
+        if ( elems.size === 0 ) { return r; }
         for ( const elem of elems ) {
             try {
                 if ( `${elem.contentWindow}` !== '[object Window]' ) { continue; }
@@ -2010,8 +2019,8 @@ function trustedPreventDomBypass(
                 }
                 if ( targetProp !== '' ) {
                     const chains = targetProp.split(/\s+/);
-                    let me = self, it = elem.contentWindow;
                     for ( let chain of chains ) {
+                        let me = self, it = elem.contentWindow;
                         for (;;) {
                             const pos = chain.indexOf('.');
                             if ( pos === -1 ) { break; }

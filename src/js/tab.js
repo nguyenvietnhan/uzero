@@ -250,7 +250,7 @@ const tabURLNormalizer = new URL('about:blank');
         popunderHostname,
         result
     ) {
-        if ( fctxt.filter === undefined || fctxt.filter !== 'static' ) {
+        if ( fctxt.filter === undefined || fctxt.filter.source !== 'static' ) {
             return 0;
         }
         if ( fctxt.filter.isUntokenized() ) {
@@ -543,6 +543,12 @@ frameManager.addListener((type, details) => {
 µb.bindTabToPageStore = function(tabId, context, details) {
     this.updateToolbarIcon(tabId, 0b111);
 
+    // https://github.com/chrisaljoudi/uBlock/issues/516
+    //   Never rebind behind-the-scene scope.
+    if ( tabId === frameManager.TAB_ID_NONE ) {
+        return this.pageStores.get(tabId) || null;
+    }
+
     // Do not create a page store for URLs which are of no interests
     if ( frameManager.tabDict.has(tabId) === false ) { return null; }
 
@@ -586,6 +592,7 @@ frameManager.addListener((type, details) => {
     const pageStore = this.pageStores.get(tabId);
     if ( pageStore === undefined ) { return; }
     this.pageStores.delete(tabId);
+    pageStore.dispose();
     this.pageStoresToken = Date.now();
 };
 
@@ -624,7 +631,7 @@ frameManager.addListener((type, details) => {
     };
     const pageStore = new NoPageStore(vAPI.noTabId);
     pageStore.tabHostname = 'behind-the-scene';
-    pageStore.rawURL = 'https://behind-the-sccene/';
+    pageStore.rawURL = 'https://behind-the-scene/';
     pageStore.title = i18n$('logBehindTheScene');
     µb.pageStores.set(pageStore.tabId, pageStore);
 }

@@ -92,13 +92,13 @@ export function urlSkip(url, blocked, steps) {
                 const url = new URL(urlin);
                 if ( i >= url.searchParams.size ) { return; }
                 const params = Array.from(url.searchParams.keys());
-                urlout = decodeURIComponent(params[i]);
+                urlout = params[i];
                 continue;
             }
             // Enforce https
             if ( c0 === 0x2B && step === '+https' ) { // +
-                const s = urlin.replace(/^https?:\/\//, '');
-                if ( /^[\w-]:\/\//.test(s) ) { return; }
+                const s = urlin.replace(/^https?:\/\//i, '');
+                if ( /^[a-z][a-z0-9+.-]*:\/\//i.test(s) ) { return; }
                 urlout = `https://${s}`;
                 continue;
             }

@@ -233,9 +233,11 @@ async function fetchAndApplyAllPatches(assetDetails) {
     // uBO-specific, to avoid pointless fetches which are likely to fail
     // because the patch has not yet been created
     const patchTime = expectedTimeFromPatch(assetDetails);
-    if ( patchTime > Date.now() ) {
-        assetDetails.status = 'nopatch-yet';
-        return assetDetails;
+    if ( assetDetails.fetch !== false && hasPatchDetails(assetDetails) === false ) {
+        if ( patchTime > Date.now() ) {
+            assetDetails.status = 'nopatch-yet';
+            return assetDetails;
+        }
     }
     const patchData = await fetchPatchDetails(assetDetails);
     if ( patchData === null ) {

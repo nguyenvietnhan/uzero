@@ -44,6 +44,31 @@ export default [ includeIgnoreFile(gitignorePath), {
         "no-extra-semi": "error",
     },
 }, {
+    files: [
+        "platform/chromium/webext.js",
+        "platform/mv3/extension/js/ext-offscreen.js",
+        "platform/mv3/extension/js/scripting/css-user.js",
+        "platform/mv3/extension/js/scripting/css-user-terminate.js",
+        "platform/mv3/extension/js/scripting/toolbar-icon.js",
+        "platform/mv3/safari/css-api.js",
+        "platform/mv3/safari/css-user.js",
+    ],
+    languageOptions: {
+        globals: {
+            chrome: "readonly",
+        },
+    },
+}, {
+    files: [
+        "platform/firefox/webext.js",
+        "platform/mv3/firefox/ext-offscreen.js",
+    ],
+    languageOptions: {
+        globals: {
+            browser: "readonly",
+        },
+    },
+}, {
     files: ["**/*.json"],
     ignores: ["package-lock.json"],
     language: "json/json",

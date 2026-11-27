@@ -477,7 +477,7 @@ CosmeticFilteringEngine.prototype.fromCompiledContent = function(reader, options
         //   not to be injected conditionally through the DOM surveyor.
         //   hash,  *, .promoted-tweet
         case 8: {
-            if ( args[1] === '*' && args[2].charCodeAt(0) === 0x2D /* + */ ) {
+            if ( args[1] === '*' && args[2].charCodeAt(0) === 0x2B /* + */ ) {
                 const selector = args[2].slice(1);
                 if ( selector.charCodeAt(0) !== 0x7B /* { */ ) {
                     if ( this.reSimpleHighGeneric.test(selector) ) {
@@ -613,7 +613,7 @@ CosmeticFilteringEngine.prototype.removeFromSelectorCache = function(
         if ( targetHostname !== '*' ) {
             if ( hostname.endsWith(targetHostname) === false ) { continue; }
             if ( hostname.length !== targetHostnameLength ) {
-                if ( hostname.at(-1) !== '.' ) { continue; }
+                if ( hostname.at(-targetHostnameLength - 1) !== '.' ) { continue; }
             }
         }
         item.remove(type);

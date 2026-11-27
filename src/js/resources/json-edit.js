@@ -1179,7 +1179,7 @@ function jsonEditFetchRequestFn(trusted, jsonq = '', ...varargs) {
         const objAfter = jsonp.apply(data);
         if ( objAfter === undefined ) { return; }
         return safe.JSON_stringify(objAfter);
-    }
+    };
     const proxyHandler = context => {
         const args = context.callArgs;
         const [ resource, options ] = args;
@@ -1370,7 +1370,7 @@ registerScriptlet(trustedJsonEditFetchRequest, {
 function jsonlEditFn(jsonp, text = '', jsonExtract) {
     const safe = safeSelf();
     const lineSeparator = /\r?\n/.exec(text)?.[0] || '\n';
-    const linesBefore = text.split('\n');
+    const linesBefore = text.split(lineSeparator);
     const linesAfter = [];
     for ( const lineBefore of linesBefore ) {
         const match = jsonExtract.exec(lineBefore);
@@ -1391,10 +1391,11 @@ function jsonlEditFn(jsonp, text = '', jsonExtract) {
             continue;
         }
         const jsonAfter = safe.JSON_stringify(objAfter);
+        const start = lineBefore.indexOf(jsonBefore, match.index);
         const lineAfter = [
-            lineBefore.slice(0, match.index),
+            lineBefore.slice(0, start),
             jsonAfter,
-            lineBefore.slice(match.index + jsonBefore.length),
+            lineBefore.slice(start + jsonBefore.length),
         ].join('');
         linesAfter.push(lineAfter);
     }

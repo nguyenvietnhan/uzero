@@ -275,7 +275,7 @@ const PageStore = class {
 
         this.tabHostname = topHostname;
         this.rawURL = topURL;
-        this.hostnameDetailsMap.reset();
+        this.hostnameDetailsMap.dispose();
         this.contentLastModified = 0;
         this.logData = undefined;
         this.counts.reset();
@@ -327,6 +327,17 @@ const PageStore = class {
         this.largeMediaTimer.off();
         this.init(this.tabId, details);
         return this;
+    }
+
+    dispose() {
+        if ( this.badgeTimer !== undefined ) {
+            self.cancelAnimationFrame(this.badgeTimer);
+            this.badgeTimer = undefined;
+        }
+        this.largeMediaTimer.off();
+        this.netFilteringCache.empty();
+        this.hostnameDetailsMap.dispose();
+        this.extraData.clear();
     }
 
     titleFromDetails(details) {
@@ -474,10 +485,11 @@ const PageStore = class {
         }
         µb.incrementRequestStats(1, 0);
         if ( µb.userSettings.showIconBadge !== true ) { return; }
+        if ( this.tabId < 0 ) { return; }
         if ( this.badgeTimer ) { return; }
         this.badgeTimer = self.requestAnimationFrame(( ) => {
             this.badgeTimer = undefined;
-            µb.updateToolbarIcon(fctxt.tabId, 0b0010);
+            µb.updateToolbarIcon(this.tabId, 0b0010);
         });
     }
 

@@ -248,7 +248,9 @@ async function applyRulesets(rulesets) {
     const stockUpdated = result.stockUpdated ?? false;
     const importedUpdated = result.importedUpdated ?? false;
     if ( stockUpdated || importedUpdated ) {
-        rulesetConfig.enabledRulesets = result.enabledRulesets;
+        if ( Array.isArray(result.enabledRulesets) ) {
+            rulesetConfig.enabledRulesets = result.enabledRulesets;
+        }
         await saveRulesetConfig();
         const promises = [];
         if ( importedUpdated ) {
@@ -264,6 +266,7 @@ async function applyRulesets(rulesets) {
         await Promise.all(promises);
     }
     broadcastMessage({ enabledRulesets: rulesetConfig.enabledRulesets });
+    return result;
 }
 
 /******************************************************************************/
@@ -381,12 +384,19 @@ async function onMessage(request, sender) {
             return { password };
         }
         const pairing = onMessage.toolOverlayPairing;
+        if ( pairing === undefined ) { return; }
+        const isExtensionOrigin = sender?.origin === undefined ||
+            sender.origin.toLowerCase() === UBOL_ORIGIN;
+        if ( isExtensionOrigin === false || pairing.tabId !== tabId ) {
+            return;
+        }
+        onMessage.toolOverlayPairing = undefined;
         const succeed = (time - (pairing.time ?? 0)) < 2000;
         const response = succeed ? { password: pairing.password } : undefined;
         browser.tabs.sendMessage(pairing.tabId,
             { what: 'toolOverlayPairing', succeed },
             { frameId: pairing.frameId }
-        );
+        ).catch(( ) => { });
         return response;
     }
 
@@ -405,11 +415,11 @@ async function onMessage(request, sender) {
     switch ( request.what ) {
 
     case 'applyRulesets': {
-        await applyRulesets(request.enabledRulesets);
+        const result = await applyRulesets(request.enabledRulesets);
         if ( request.toRemove ) {
             await removeImportedLists(request.toRemove);
         }
-        return;
+        return result;
     }
 
     case 'getDefaultConfig': {
@@ -421,7 +431,7 @@ async function onMessage(request, sender) {
             strictBlockMode: defaultConfig.strictBlockMode,
             popupBlockMode: defaultConfig.popupBlockMode,
             rulesets,
-            filteringModes: Object.assign(defaultFilteringModes),
+            filteringModes: Object.assign({}, defaultFilteringModes),
         };
     }
 
@@ -755,7 +765,7 @@ async function startSession() {
         importedUpdated,
         enabledRulesets,
     } = await enableRulesets(rulesetConfig.enabledRulesets);
-    if ( stockUpdated || importedUpdated ) {
+    if ( (stockUpdated || importedUpdated) && Array.isArray(enabledRulesets) ) {
         rulesetConfig.enabledRulesets = enabledRulesets;
         saveRulesetConfig();
     }

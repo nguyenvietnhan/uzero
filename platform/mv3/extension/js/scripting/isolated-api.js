@@ -38,7 +38,7 @@
             this.entries = origins.map((origin, i) => {
                 const beg = origin.indexOf('://');
                 if ( beg === -1 ) { return; }
-                const hn1 = origin.slice(beg+3)
+                const hn1 = origin.slice(beg+3);
                 const end = hn1.indexOf(':');
                 const hn2 = end === -1 ? hn1 : hn1.slice(0, end);
                 if ( hn2.length === 0 ) { return; }

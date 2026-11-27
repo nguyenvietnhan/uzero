@@ -310,7 +310,10 @@ const processLoggerEntries = function(response) {
     if ( entries.length === 0 ) { return; }
 
     const autoDeleteVoidedRows = qs$('#pageSelector').value === '_';
-    const previousCount = filteredLoggerEntries.length;
+    const previousFilteredCount = filteredLoggerEntries.length;
+    const previousLoggerCount = loggerEntries.length;
+    const newLoggerEntries = [];
+    const newFilteredEntries = [];
 
     for ( const entry of entries ) {
         const unboxed = JSON.parse(entry);
@@ -334,9 +337,9 @@ const processLoggerEntries = function(response) {
             )
         ) {
             const separator = createLogSeparator(parsed, unboxed.url);
-            loggerEntries.unshift(separator);
+            newLoggerEntries.push(separator);
             if ( rowFilterer.filterOne(separator) ) {
-                filteredLoggerEntries.unshift(separator);
+                newFilteredEntries.push(separator);
                 if ( separator.voided ) {
                     filteredLoggerEntryVoidedCount += 1;
                 }
@@ -346,19 +349,36 @@ const processLoggerEntries = function(response) {
             qs$('#filterExprCnameOf').style.display = '';
             cnameOfEnabled = true;
         }
-        loggerEntries.unshift(parsed);
+        newLoggerEntries.push(parsed);
         if ( rowFilterer.filterOne(parsed) ) {
-            filteredLoggerEntries.unshift(parsed);
+            newFilteredEntries.push(parsed);
             if ( parsed.voided ) {
                 filteredLoggerEntryVoidedCount += 1;
             }
         }
     }
 
-    const addedCount = filteredLoggerEntries.length - previousCount;
-    if ( addedCount === 0 ) { return; }
+    if ( newLoggerEntries.length !== 0 ) {
+        newLoggerEntries.reverse();
+        loggerEntries.unshift(...newLoggerEntries);
+    }
+    if ( newFilteredEntries.length !== 0 ) {
+        newFilteredEntries.reverse();
+        filteredLoggerEntries.unshift(...newFilteredEntries);
+    }
+
+    const totalAddedCount = loggerEntries.length - previousLoggerCount;
+    if ( totalAddedCount !== 0 ) {
+        rowJanitor.inserted(totalAddedCount);
+    }
+    const addedCount = filteredLoggerEntries.length - previousFilteredCount;
+    if ( addedCount === 0 ) {
+        if ( totalAddedCount !== 0 ) {
+            consolePane.updateContent();
+        }
+        return;
+    }
     viewPort.updateContent(addedCount);
-    rowJanitor.inserted(addedCount);
     consolePane.updateContent();
 };
 
@@ -1104,7 +1124,7 @@ const pageSelectorFromURLHash = (( ) => {
 
         if ( hash !== lastHash ) {
             const select = qs$('#pageSelector');
-            let option = qs$(select, `option[value="${hash}"]`);
+            let option = qs$(select, `option[value="${CSS.escape(hash)}"]`);
             if ( option === null ) {
                 hash = '0';
                 option = select.options[0];
@@ -1221,11 +1241,12 @@ dom.on(document, 'keydown', ev => {
     };
 
     const onColorsReady = function(response) {
+        if ( dialog === null || response instanceof Object === false ) { return; }
         dom.cl.toggle(dom.body, 'dirty', response.dirty);
         for ( const url in response.colors ) {
             if ( Object.hasOwn(response.colors, url) === false ) { continue; }
             const colorEntry = response.colors[url];
-            const node = qs$(dialog, `.dynamic .entry .action[data-url="${url}"]`);
+            const node = qs$(dialog, `.dynamic .entry .action[data-url="${CSS.escape(url)}"]`);
             if ( node === null ) { continue; }
             dom.cl.toggle(node, 'allow', colorEntry.r === 2);
             dom.cl.toggle(node, 'noop', colorEntry.r === 3);
@@ -1999,6 +2020,7 @@ const consolePane = (( ) => {
             if ( entry.realm !== 'message' ) { continue; }
             if ( entry.voided ) { continue; }
             j = entry.id;
+            break;
         }
         return j;
     };
@@ -2045,7 +2067,7 @@ const consolePane = (( ) => {
         }
         const container = qs$('#infoInspector .vscrollable');
         container.prepend(fragment);
-    }
+    };
 
     const removeRows = (before = 0) => {
         if ( before === 0 ) {
@@ -2056,10 +2078,10 @@ const consolePane = (( ) => {
         while ( i-- ) {
             const div = rows[i];
             const id = parseInt(div.dataset.id, 10);
-            if ( id > before ) { break; }
+            if ( before !== Number.MAX_SAFE_INTEGER && id >= before ) { break; }
             div.remove();
         }
-    }
+    };
 
     const updateContent = ( ) => {
         if ( on === false ) { return; }
@@ -2117,7 +2139,9 @@ const consolePane = (( ) => {
 
     const throttleFilter = vAPI.defer.create(( ) => {
         filterExprFromInput();
-        updateContent();
+        if ( on === false ) { return; }
+        removeRows(Number.MAX_SAFE_INTEGER);
+        addRows();
     });
     dom.on('#infoInspector .permatoolbar input', 'input', ( ) => {
         throttleFilter.offon(517);
@@ -2367,10 +2391,14 @@ const rowJanitor = (( ) => {
         let bufferedTabId = 0;
         let bufferedEntryCount = 0;
         let modified = false;
+        let deadlineReached = false;
 
         while ( i < loggerEntries.length ) {
 
-            if ( i % 64 === 0 && deadline.timeRemaining() === 0 ) { break; }
+            if ( i % 64 === 0 && deadline.timeRemaining() === 0 ) {
+                deadlineReached = true;
+                break;
+            }
 
             const entry = loggerEntries[i];
             const tabId = entry.tabId || 0;
@@ -2413,6 +2441,7 @@ const rowJanitor = (( ) => {
             if ( idel !== -1 ) {
                 loggerEntries.copyWithin(idel, i);
                 loggerEntries.length -= i - idel;
+                i = idel;
                 idel = -1;
                 modified = true;
             }
@@ -2420,8 +2449,18 @@ const rowJanitor = (( ) => {
             i += 1;
         }
 
+        if ( bufferedEntryCount !== 0 ) {
+            tabIdToEntryCountMap.set(bufferedTabId, bufferedEntryCount);
+        }
+
         if ( idel !== -1 ) {
-            loggerEntries.length = idel;
+            if ( deadlineReached ) {
+                loggerEntries.copyWithin(idel, i);
+                loggerEntries.length -= i - idel;
+                i = idel;
+            } else {
+                loggerEntries.length = idel;
+            }
             modified = true;
         }
 

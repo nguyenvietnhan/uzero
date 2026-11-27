@@ -76,9 +76,10 @@ filteringBehaviorChanged.throttle = vAPI.defer.create(( ) => {
     history.push(now);
     vAPI.net.handlerBehaviorChanged();
 });
+const webRequestAPI = (globalThis.browser ?? globalThis.chrome)?.webRequest;
 filteringBehaviorChanged.history = [];
 filteringBehaviorChanged.max = Math.min(
-    browser.webRequest.MAX_HANDLER_BEHAVIOR_CHANGED_CALLS_PER_10_MINUTES - 1,
+    (webRequestAPI?.MAX_HANDLER_BEHAVIOR_CHANGED_CALLS_PER_10_MINUTES ?? 20) - 1,
     19
 );
 

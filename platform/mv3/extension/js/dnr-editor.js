@@ -177,4 +177,4 @@ export class DNREditor {
         'webbundle',
         'other',
     ].join('|')})\\b`);
-};
+}

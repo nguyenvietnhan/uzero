@@ -72,9 +72,10 @@ const renderNodeStats = (used, total) => {
 };
 
 const i18nGroupName = name => {
+    if ( !name ) { return ''; }
     const groupname = i18n$('3pGroup' + name.charAt(0).toUpperCase() + name.slice(1));
     if ( groupname !== '' ) { return groupname; }
-    return `${name.charAt(0).toLocaleUpperCase}${name.slice(1)}`;
+    return `${name.charAt(0).toLocaleUpperCase()}${name.slice(1)}`;
 };
 
 /******************************************************************************/
@@ -92,7 +93,7 @@ const renderFilterLists = ( ) => {
         const listkey = listEntry.dataset.key;
         const groupkey = listDetails.group2 || listDetails.group;
         const listEntryPrevious =
-            qs$(`[data-key="${groupkey}"] [data-key="${listkey}"]`);
+            qs$(`[data-key="${CSS.escape(groupkey)}"] [data-key="${CSS.escape(listkey)}"]`);
         if ( listEntryPrevious !== null ) {
             if ( dom.cl.has(listEntryPrevious, 'checked') ) {
                 dom.cl.add(listEntry, 'checked');
@@ -319,7 +320,7 @@ const renderWidgets = ( ) => {
 /******************************************************************************/
 
 const updateAssetStatus = details => {
-    const listEntry = qs$(`#lists .listEntry[data-key="${details.key}"]`);
+    const listEntry = qs$(`#lists .listEntry[data-key="${CSS.escape(details.key)}"]`);
     if ( listEntry === null ) { return; }
     dom.cl.toggle(listEntry, 'failed', !!details.failed);
     dom.cl.toggle(listEntry, 'obsolete', !details.cached);
@@ -486,7 +487,10 @@ const updateListNode = listNode => {
 const updateAncestorListNodes = (listEntry, fn) => {
     while ( listEntry !== null ) {
         fn(listEntry);
-        listEntry = qs$(`.listEntry[data-key="${listEntry.dataset.parent}"]`);
+        const parentKey = listEntry.dataset.parent;
+        listEntry = parentKey !== undefined
+            ? qs$(`.listEntry[data-key="${CSS.escape(parentKey)}"]`)
+            : null;
     }
 };
 
@@ -565,7 +569,7 @@ const selectFilterLists = async ( ) => {
                 if ( list.contentURL === undefined ) { continue; }
                 if ( list.contentURL.includes(line) === false ) { continue; }
                 const groupkey = list.group2 || list.group;
-                const listEntry = qs$(`[data-key="${groupkey}"] [data-key="${listkey}"]`);
+                const listEntry = qs$(`[data-key="${CSS.escape(groupkey)}"] [data-key="${CSS.escape(listkey)}"]`);
                 if ( listEntry === null ) { break; }
                 toggleFilterList(listEntry, true);
                 after.pop();
@@ -653,8 +657,8 @@ dom.on('#buttonUpdate', 'click', ( ) => { buttonUpdateHandler(); });
 
 /******************************************************************************/
 
-const userSettingCheckboxChanged = ( ) => {
-    const target = event.target;
+const userSettingCheckboxChanged = ev => {
+    const target = ev.target;
     vAPI.messaging.send('dashboard', {
         what: 'userSettings',
         name: target.id,
@@ -734,7 +738,7 @@ const applyListExpansion = listkeys => {
     dom.cl.remove('#lists [data-role="node"]', 'expanded');
     listkeys.forEach(which => {
         expandedListSet.add(which);
-        dom.cl.add(`#lists [data-key="${which}"]`, 'expanded');
+        dom.cl.add(`#lists [data-key="${CSS.escape(which)}"]`, 'expanded');
     });
 };
 
@@ -757,16 +761,19 @@ const toggleListExpansion = which => {
             }
         }
     } else {
+        const escapedKey = CSS.escape(which);
         if ( isExpanded ) {
             expandedListSet.delete(which);
-            const listNode = qs$(`#lists > .listEntries [data-key="${which}"]`);
-            dom.cl.remove(listNode, 'expanded');
-            if ( listNode.dataset.parent === 'root' ) {
-                dom.cl.remove(qsa$(listNode, '.stickied'), 'stickied');
+            const listNode = qs$(`#lists > .listEntries [data-key="${escapedKey}"]`);
+            if ( listNode !== null ) {
+                dom.cl.remove(listNode, 'expanded');
+                if ( listNode.dataset.parent === 'root' ) {
+                    dom.cl.remove(qsa$(listNode, '.stickied'), 'stickied');
+                }
             }
         } else {
             expandedListSet.add(which);
-            dom.cl.add(`#lists > .listEntries [data-key="${which}"]`, 'expanded');
+            dom.cl.add(`#lists > .listEntries [data-key="${escapedKey}"]`, 'expanded');
         }
     }
     vAPI.localStorage.setItem('expandedListSet', Array.from(expandedListSet));

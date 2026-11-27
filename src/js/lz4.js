@@ -147,9 +147,13 @@ const lz4Codec = {
             return dataIn;
         }
         ttlManage(1);
-        const lz4CodecInstance = await init();
-        let dataOut = encodeValue(lz4CodecInstance, dataIn);
-        ttlManage(-1);
+        let dataOut;
+        try {
+            const lz4CodecInstance = await init();
+            dataOut = encodeValue(lz4CodecInstance, dataIn);
+        } finally {
+            ttlManage(-1);
+        }
         if ( serialize instanceof Function ) {
             dataOut = await serialize(dataOut);
         }
@@ -168,9 +172,13 @@ const lz4Codec = {
             return dataIn;
         }
         ttlManage(1);
-        const lz4CodecInstance = await init();
-        const dataOut = decodeValue(lz4CodecInstance, dataIn);
-        ttlManage(-1);
+        let dataOut;
+        try {
+            const lz4CodecInstance = await init();
+            dataOut = decodeValue(lz4CodecInstance, dataIn);
+        } finally {
+            ttlManage(-1);
+        }
         return dataOut || dataIn;
     },
     relinquish: function() {

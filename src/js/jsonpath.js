@@ -137,7 +137,7 @@ export class JSONPath {
         const { rval } = this.#compiled;
         this.#root = { '$': root };
         const paths = this.#evaluate(this.#compiled.steps, []);
-        let i = paths.length
+        let i = paths.length;
         if ( i === 0 ) { this.#root = null; return; }
         while ( i-- ) {
             const { obj, key } = this.#resolvePath(paths[i]);
@@ -158,7 +158,7 @@ export class JSONPath {
         return JSON.stringify(this.#compiled);
     }
     toJSON(obj, ...args) {
-        return JSONPath.toJSON(obj, null, ...args)
+        return JSONPath.toJSON(obj, null, ...args);
     }
     get [Symbol.toStringTag]() {
         return 'JSONPath';
@@ -471,10 +471,12 @@ export class JSONPath {
                 continue;
             }
             if ( this.v2 ) { return; }
+            if ( needIdentifier === false ) { return; }
             const r = this.#consumeUnquotedIdentifier(query, i);
             if ( r === undefined ) { return; }
             keys.push(r.s);
             i = r.i;
+            needIdentifier = false;
         }
         if ( needIdentifier ) { return; }
         return { s: keys.length === 1 ? keys[0] : keys, i };
@@ -505,7 +507,7 @@ export class JSONPath {
             }
             if ( c === 0x5C /* \ */ && (end+1) < len ) {
                 const d = query.charCodeAt(end+1);
-                if ( d === targetCharCode ) {
+                if ( d === targetCharCode || d === 0x5C /* \ */ ) {
                     parts.push(query.slice(beg, end));
                     end += 1;
                     beg = end;
@@ -546,7 +548,7 @@ export class JSONPath {
     #resolvePath(path) {
         if ( path.length === 0 ) { return { value: this.#root }; }
         const key = path.at(-1);
-        let obj = this.#root
+        let obj = this.#root;
         for ( let i = 0, n = path.length-1; i < n; i++ ) {
             obj = obj[path[i]];
             if ( obj instanceof Object === false ) { return {}; }
@@ -569,7 +571,7 @@ export class JSONPath {
         case '^=': return `${v}`.startsWith(step.rval) === target;
         case '$=': return `${v}`.endsWith(step.rval) === target;
         case '*=': return `${v}`.includes(step.rval) === target;
-        case 're': return step.rval.test(`${v}`);
+        case 're': return step.rval.test(`${v}`) === target;
         default: break;
         }
         return hasOwn === target;
