@@ -472,7 +472,6 @@
 		"content": "filters",
 		"group": "annoyances",
 		"parent": "EasyList – Annoyances",
-		"off": true,
 		"title": "EasyList – Newsletter Notices",
 		"tags": "annoyances",
 		"preferred": true,
@@ -507,7 +506,6 @@
 	"ublock-annoyances": {
 		"content": "filters",
 		"group": "annoyances",
-		"off": true,
 		"title": "uBlock filters – Annoyances",
 		"tags": "annoyances",
 		"contentURL": "https://ublockorigin.github.io/uAssets/filters/annoyances.txt",
@@ -957,7 +955,6 @@
 	"VIE-1": {
 		"content": "filters",
 		"group": "regions",
-		"off": true,
 		"title": "🇻🇳vn: ABPVN List",
 		"tags": "ads vietnamese việt",
 		"lang": "vi",

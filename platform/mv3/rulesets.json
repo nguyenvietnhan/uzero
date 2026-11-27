@@ -126,7 +126,7 @@
     "id": "annoyances-overlays",
     "name": "EasyList/uBO – Overlay Notices",
     "group": "annoyances",
-    "enabled": false,
+    "enabled": true,
     "urls": [
       "https://ublockorigin.github.io/uAssets/thirdparties/easylist-newsletters.txt",
       "https://ublockorigin.github.io/uAssets/filters/annoyances-others.txt"
@@ -647,7 +647,7 @@
     "lang": "vi",
     "name": "🇻🇳vn: ABPVN List",
     "tags": "ads vietnamese việt",
-    "enabled": false,
+    "enabled": true,
     "urls": [
       "https://raw.githubusercontent.com/abpvn/abpvn/master/filter/abpvn_ublock.txt"
     ],

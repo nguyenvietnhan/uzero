@@ -137,6 +137,12 @@ cp platform/mv3/extension/lib/s14e-serializer/s14e-serializer.js \
 
 echo "*** uBOLite.mv3: Generating rulesets"
 UBOL_BUILD_DIR=$(mktemp -d)
+UBOL_PACKAGE_DIR=""
+cleanup_tmp() {
+    if [ -n "$UBOL_BUILD_DIR" ]; then rm -rf "$UBOL_BUILD_DIR"; fi
+    if [ -n "$UBOL_PACKAGE_DIR" ]; then rm -rf "$UBOL_PACKAGE_DIR"; fi
+}
+trap cleanup_tmp EXIT
 mkdir -p "$UBOL_BUILD_DIR"
 ./tools/make-nodejs.sh "$UBOL_BUILD_DIR"
 cp platform/mv3/*.json "$UBOL_BUILD_DIR"/
@@ -176,24 +182,17 @@ rm -rf "$UBOL_BUILD_DIR"
 echo "*** uBOLite.$PLATFORM: extension ready"
 echo "Extension location: $UBOL_DIR/"
 
-# Local build
-tmp_manifest=$(mktemp)
-chmod '=rw' "$tmp_manifest"
-if [ -z "$TAGNAME" ]; then
-    TAGNAME="$(jq -r .version "$UBOL_DIR"/manifest.json)"
-    # Enable DNR rule debugging
-    jq '.permissions += ["declarativeNetRequestFeedback"]' \
-        "$UBOL_DIR/manifest.json" > "$tmp_manifest" \
-        && mv "$tmp_manifest" "$UBOL_DIR/manifest.json"
-    # Use a different extension id than the official one
-    if [ "$PLATFORM" = "firefox" ]; then
-        jq '.browser_specific_settings.gecko.id = "uBOLite.dev@raymondhill.net"' "$UBOL_DIR/manifest.json"  > "$tmp_manifest" \
-            && mv "$tmp_manifest" "$UBOL_DIR/manifest.json"
-    fi
-else
-    jq --arg version "${TAGNAME}" '.version = $version' "$UBOL_DIR/manifest.json"  > "$tmp_manifest" \
-        && mv "$tmp_manifest" "$UBOL_DIR/manifest.json"
+# Always strip unused debug rulesets (~50 MB) and build log unless KEEP_DEBUG=1
+if [ "$KEEP_DEBUG" != "1" ]; then
     rm -rf "$UBOL_DIR/rulesets/debug"
+    rm -f "$UBOL_DIR/log.txt"
+fi
+
+# Local build
+if [ -z "$TAGNAME" ]; then
+    TAGNAME="$(node -e 'const fs=require("fs");const p=process.argv[1];const m=JSON.parse(fs.readFileSync(p,"utf8"));m.permissions=[...(m.permissions||[]),"declarativeNetRequestFeedback"];if(process.argv[2]==="firefox"&&m.browser_specific_settings?.gecko){m.browser_specific_settings.gecko.id="uBOLite.dev@raymondhill.net";}fs.writeFileSync(p,JSON.stringify(m,null,2)+"\n");console.log(m.version);' "$UBOL_DIR/manifest.json" "$PLATFORM")"
+else
+    node -e 'const fs=require("fs");const p=process.argv[1];const m=JSON.parse(fs.readFileSync(p,"utf8"));m.version=process.argv[2];fs.writeFileSync(p,JSON.stringify(m,null,2)+"\n");' "$UBOL_DIR/manifest.json" "$TAGNAME"
 fi
 
 # Platform-specific steps

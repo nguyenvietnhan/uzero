@@ -302,7 +302,7 @@ const isURLSkip = rule =>
 
 async function patchRuleset(ruleset) {
     return import(`./${platform}/patch-ruleset.js`).then(module => {
-        return module.patchRuleset(ruleset)
+        return module.patchRuleset(ruleset);
     }).catch(( ) => {
         return ruleset;
     });
@@ -626,7 +626,7 @@ async function processDnrRules(assetDetails, network, dnrRules) {
             re,
             c: condition.isUrlFilterCaseSensitive,
             steps,
-        }
+        };
         const key = JSON.stringify(keyEntry);
         let actualEntry = urlskips.get(key);
         if ( actualEntry === undefined ) {
@@ -931,7 +931,7 @@ async function processPopupRules(assetDetails, popupRules) {
             const token = literalStrFromRegex(re).slice(0, 7);
             const details = realm.regexes.get(token) ?? { token, rules: [] };
             if ( details.rules.length === 0 ) {
-                realm.regexes.set(token, details)
+                realm.regexes.set(token, details);
             }
             const entry = { re, f: isUrlFilterCaseSensitive ? '' : 'i' };
             details.rules.push(entry);
@@ -1055,7 +1055,7 @@ async function rulesetFromURLs(assetDetails) {
     writeFile(`${rulesetDir}/debug/${assetDetails.id}.all.json`,
         JSON.stringify(results.network.ruleset, null, 2)
     );
-    const { dnrRules, sbRules, popupRules } = splitDnrRules(results.network.ruleset)
+    const { dnrRules, sbRules, popupRules } = splitDnrRules(results.network.ruleset);
     writeFile(`${rulesetDir}/debug/${assetDetails.id}.plain.json`,
         JSON.stringify(dnrRules, null, 2)
     );

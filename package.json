@@ -5,7 +5,12 @@
   "type": "module",
   "scripts": {
     "lint": "eslint --no-warn-ignored --ignore-pattern \"**/lib/\" --ignore-pattern \"**/npm/\" -- \"./src/js/*.js\" \"./src/js/**/*.js\" \"./**/*.json\" \"./platform/**/*.js\"",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/uzero-regression.test.mjs",
+    "build:firefox": "node tools/uzero-cli.mjs build:firefox",
+    "refresh:firefox": "node tools/uzero-cli.mjs refresh:firefox",
+    "build:mv3": "node tools/uzero-cli.mjs build:mv3",
+    "refresh:mv3": "node tools/uzero-cli.mjs refresh:mv3",
+    "build:dig": "node tools/uzero-cli.mjs build:dig"
   },
   "repository": {
     "type": "git",
