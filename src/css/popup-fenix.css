@@ -4,32 +4,37 @@
     top: -20%;
     }
 
-/* Internal CSS values */
+/* Internal CSS values — uZero VeloShot-exact 3-zone popup */
 :root body {
+    background-color: var(--surface-0);
     overflow: hidden;
+    user-select: none;
     }
 :root body,
 :root.mobile body {
-    --font-size: 14px;
-    --popup-gap: var(--font-size);
-    --popup-gap-thin: calc(0.5 * var(--popup-gap));
-    --popup-gap-extra-thin: calc(0.25 * var(--popup-gap));
-    --popup-main-min-width: 18em;
-    --popup-firewall-min-width: 30em;
-    --popup-rule-cell-width: 5em;
+    --font-size: 13px;
+    --popup-gap: 12px;
+    --popup-gap-thin: 8px;
+    --popup-gap-extra-thin: 4px;
+    --popup-main-min-width: 304px;
+    --popup-firewall-min-width: 28em;
+    --popup-rule-cell-width: 4.8em;
     font-size: var(--font-size);
-    line-height: 20px;
+    line-height: 1.45;
     }
 :root body.loading {
     opacity: 0;
     }
 a {
     color: var(--ink-1);
-        fill: var(--ink-1);
     text-decoration: none;
     }
 :focus {
     outline: 0;
+    }
+:focus-visible {
+    outline: 2px solid var(--accent-surface-1);
+    outline-offset: -1px;
     }
 
 #panes {
@@ -41,240 +46,428 @@ a {
     }
 #main {
     align-self: flex-start;
-    max-width: 340px;
+    background-color: var(--surface-0);
+    max-width: 304px;
     min-width: var(--popup-main-min-width);
+    width: 304px;
     }
 :root.portrait #main {
     align-self: inherit;
+    max-width: unset;
+    width: 100%;
     }
 hr {
     border: 0;
-    border-top: 1px solid var(--hr-ink);
+    border-top: 1px solid var(--border-1);
     margin: 0;
     padding: 0;
     }
 
+/* Zone 1: VeloShot-exact Header (px-3.5 py-2 border-b border-zinc-200) */
+#uzeroHeader {
+    align-items: center;
+    background-color: var(--surface-0);
+    border-bottom: 1px solid var(--border-1);
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 14px;
+    }
+#uzeroHeader .uzeroBrand {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    }
+#uzeroHeader .uzeroBrand > img {
+    flex-shrink: 0;
+    height: 18px;
+    width: 18px;
+    }
+#uzeroHeader .uzeroBrand > h1 {
+    color: var(--ink-1);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    margin: 0;
+    }
+#uzeroHeader .uzeroHeaderActions {
+    align-items: center;
+    display: flex;
+    gap: 2px;
+    }
+#uzeroHeader .uzeroHeaderBtn {
+    align-items: center;
+    border-radius: 6px;
+    color: var(--ink-3);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 16px;
+    height: 28px;
+    justify-content: center;
+    padding: 0;
+    transition: background-color 120ms ease, color 120ms ease;
+    width: 28px;
+    }
+#uzeroHeader .uzeroHeaderBtn:hover {
+    background-color: var(--surface-3);
+    color: var(--ink-1);
+    }
+
 #sticky {
-    background-color: var(--surface-1);
+    background-color: var(--surface-0);
     position: sticky;
     top: 0;
     z-index: 100;
     }
+
+/* Compact horizontal site bar with inline pill switch (zero wasted vertical bloat) */
 #stickyTools {
-    align-items: stretch;
+    align-items: center;
+    background-color: var(--surface-0);
+    border-bottom: 1px solid var(--border-1);
     display: flex;
+    gap: 10px;
     justify-content: space-between;
-    margin: var(--popup-gap-extra-thin) 0;
+    padding: 8px 14px;
     }
-#switch {
-    color: var(--popup-power-ink);
-    cursor: pointer;
-    display: flex;
-    fill: var(--popup-power-ink);
-    flex-grow: 1;
-    font-size: 96px;
-    justify-content: center;
-    margin: var(--popup-gap) 0;
+#hostname {
+    background-color: transparent;
+    color: var(--ink-3);
+    flex: 1 1 auto;
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
     padding: 0;
-    stroke: none;
-    stroke-width: 64;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     }
-body.off #switch {
-    fill: var(--surface-1);
-    stroke: var(--checkbox-ink);
+#hostname > span {
+    word-break: normal;
+    }
+#hostname > span + span {
+    color: var(--ink-1);
+    font-weight: 600;
+    }
+body.off #hostname > span + span {
+    color: var(--ink-3);
+    text-decoration: line-through;
+    }
+
+.siteControls {
+    align-items: center;
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
     }
 .rulesetTools {
+    align-items: center;
     background-color: transparent;
     border: 0;
-    box-sizing: border-box;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 25%;
+    flex-direction: row;
+    gap: 4px;
+    width: auto;
     }
 .rulesetTools [id] {
-    background-color: var(--popup-ruleset-tool-surface);
-    border-radius: 4px;
+    align-items: center;
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 6px;
+    color: var(--ink-2);
     cursor: pointer;
-    fill: var(--popup-ruleset-tool-ink);
-    flex-grow: 1;
-    font-size: 2.2em;
+    display: none;
+    font-size: 13px;
+    height: 24px;
+    justify-content: center;
     padding: 0;
-    visibility: hidden;
-    }
-.rulesetTools [id]:not(:first-of-type) {
-    margin-block-start: 1px;
-    }
-.rulesetTools [id] > svg {
-    fill: var(--ink-4);
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    width: 24px;
     }
 body.needReload #refresh,
 body.needSave #saveRules,
 body.needSave #revertRules {
+    display: inline-flex;
+    }
+
+/* Sleek VeloShot-style Monochrome Pill Switch (36x20px) */
+#switch {
+    align-items: center;
+    background-color: var(--accent-surface-1);
+    border: 0;
+    border-radius: 9999px;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 20px;
+    margin: 0;
+    padding: 2px;
+    position: relative;
+    transition: background-color 150ms ease;
+    width: 36px;
+    }
+#switch > .switchThumb {
+    background-color: var(--accent-ink-1);
+    border-radius: 9999px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+    display: block;
+    height: 16px;
+    pointer-events: none;
+    transform: translateX(16px);
+    transition: transform 150ms ease, background-color 150ms ease;
+    width: 16px;
+    }
+[dir="rtl"] #switch > .switchThumb {
+    transform: translateX(-16px);
+    }
+body.off #switch {
+    background-color: var(--border-2);
+    }
+body.off #switch > .switchThumb {
+    background-color: var(--surface-0);
+    transform: translateX(0);
+    }
+
+/* Zone 2: VeloShot-exact Flat Vertical Action Menu (#basicTools, p-1.5) */
+#basicTools.toolRibbon {
+    align-items: stretch;
+    background-color: var(--surface-0);
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 6px;
+    }
+#basicTools .tool {
+    align-items: center;
+    border-radius: 6px;
+    color: var(--ink-1);
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    font-size: 13px;
+    font-weight: 500;
+    gap: 10px;
+    justify-content: flex-start;
+    line-height: 1.35;
+    min-height: 0;
+    padding: 8px 10px;
+    transition: background-color 120ms ease, color 120ms ease;
     visibility: visible;
     }
-#hostname {
-    background-color: var(--popup-toolbar-surface);
+#basicTools .tool:hover {
+    background-color: var(--surface-3);
+    color: var(--ink-1);
+    }
+#basicTools .tool > .fa-icon {
+    color: var(--ink-2);
+    flex-shrink: 0;
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+    }
+#basicTools .tool:hover > .fa-icon {
+    color: var(--ink-1);
+    }
+#basicTools .tool > .caption {
+    color: var(--ink-1);
+    display: block !important;
+    font: 500 13px/1.35 var(--font-family);
     margin: 0;
-    padding: var(--popup-gap-thin) 0;
-    text-align: center;
-    white-space: normal;
+    text-align: start;
+    }
+#basicTools .needPick:not(.canPick) {
+    display: none;
+    }
 
-    }
-#hostname > span {
-    word-break: break-all;
-    }
-#hostname > span + span {
-    font-weight: 600;
+/* Zone 3: VeloShot-exact Zinc-50 Footer */
+#uzeroFooter {
+    background-color: var(--surface-2);
+    border-top: 1px solid var(--border-1);
+    display: flex;
+    flex-direction: column;
     }
 
 #basicStats {
-    column-gap: var(--popup-gap);
+    column-gap: 10px;
     display: grid;
-    grid-template: auto / auto;
-    margin: var(--popup-gap) var(--popup-gap) var(--popup-gap-thin) var(--popup-gap);
+    grid-template: auto / 1fr auto;
+    margin: 0;
+    padding: 10px 14px;
+    row-gap: 5px;
     }
 #basicStats > span {
-    justify-self: center;
+    justify-self: start;
     white-space: nowrap;
     }
 #basicStats > [data-i18n] {
-    font-size: 95%;
+    color: var(--ink-3);
+    font-size: 11.5px;
     }
 #basicStats > [data-i18n] + span {
-    font-size: 105%;
-    margin-bottom: var(--popup-gap-thin);
+    color: var(--ink-1);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    justify-self: end;
+    margin-bottom: 0;
     }
 :root.portrait #basicStats {
-    grid-template: auto / auto auto;
+    grid-template: auto / 1fr auto;
     margin-bottom: 0;
     }
 :root.portrait #basicStats > span {
-    font-size: inherit;
+    font-size: 12px;
     justify-self: stretch;
-    margin-bottom: var(--popup-gap);
+    margin-bottom: 0;
     white-space: unset;
-    }
-:root.portrait #basicStats > [data-i18n] {
     }
 :root.portrait #basicStats > [data-i18n] + span {
     text-align: end;
     }
 
-.itemRibbon {
-    column-gap: var(--popup-gap);
+/* Per-site switches styled as VeloShot Segmented Chip Bar (bg-zinc-200/80 p-0.5 rounded-md) */
+#extraTools.toolRibbon {
+    align-items: stretch;
+    background-color: var(--segmented-track);
+    border: 0;
+    border-radius: 6px;
     display: grid;
+    gap: 2px;
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
-    grid-template: auto / 1fr 1fr;
-    margin: var(--popup-gap);
+    margin: 0 14px 10px;
+    padding: 2px;
     }
-.itemRibbon > span + span {
-    text-align: end;
-    }
-
-.toolRibbon {
-    align-items: start;
-    background-color: var(--popup-toolbar-surface);
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-    grid-template: auto / repeat(4, 1fr);
-    justify-items: center;
-    margin: 0;
-    white-space: normal;
-    }
-.toolRibbon .tool {
+#extraTools .tool {
+    align-items: center;
+    border-radius: 4px;
+    color: var(--ink-3);
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    font-size: 1.4em;
-    min-width: 32px;
-    padding: var(--popup-gap)
-             var(--popup-gap-thin);
-    unicode-bidi: embed;
-    visibility: hidden;
-    }
-.toolRibbon .tool:hover {
-    color: var(--ink-1);
-        fill: var(--ink-1);
-    }
-.toolRibbon .tool.enabled {
+    font-size: 15px;
+    justify-content: center;
+    min-height: 26px;
+    min-width: 0;
+    padding: 4px 2px;
+    position: relative;
+    transition: background-color 120ms ease, color 120ms ease;
     visibility: visible;
     }
-.toolRibbon .tool .caption {
-    font: 10px/12px sans-serif;
-    margin-top: 6px;
-    text-align: center;
+#extraTools .tool:hover {
+    background-color: rgb(var(--surface-0-rgb) / 65%);
+    color: var(--ink-1);
     }
-:root.mobile.no-tooltips .toolRibbon .tool {
-    font-size: 1.6em;
+#extraTools .tool.on {
+    background-color: var(--accent-surface-1);
+    box-shadow: var(--segmented-pill-shadow);
+    color: var(--accent-ink-1);
     }
-
-#basicTools .needPick:not(.canPick) {
-    visibility: hidden;
+#extraTools .tool.on:hover {
+    background-color: var(--accent-surface-1);
+    color: var(--accent-ink-1);
     }
-
+#extraTools .tool .caption {
+    display: none;
+    }
 #extraTools .fa-icon {
     align-self: center;
     position: relative;
     }
 #extraTools .fa-icon > .nope {
-    height: 1.1em;
-    left: 50%;
-    position: absolute;
-    stroke: var(--popup-icon-x-ink);
-    stroke-width: 2;
-    transform: translateX(-50%);
-    visibility: hidden;
-    width: 1.1em;
+    display: none;
     }
-#extraTools > span.on .fa-icon >.nope {
-    visibility: visible;
+#extraTools .tool.on::after {
+    background-color: var(--popup-icon-x-ink);
+    border-radius: 9999px;
+    content: '';
+    height: 5px;
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 5px;
+    }
+
+.itemRibbon {
+    border-top: 1px solid var(--border-1);
+    color: var(--ink-3);
+    column-gap: var(--popup-gap);
+    display: grid;
+    font-size: 11px;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    grid-template: auto / 1fr 1fr;
+    margin: 0;
+    padding: 6px 14px;
+    }
+.itemRibbon > span + span {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
     }
 
 #unprocessedRequestWarning {
     align-items: center;
-    background-color: #fc0;
-    color: rgb(var(--ink-80));
-        stroke: rgb(var(--ink-80));
+    background-color: rgb(var(--yellow-10));
+    border-top: 1px solid rgb(var(--yellow-40));
+    color: #713f12;
+        stroke: #713f12;
     display: none;
-    font-size: var(--font-size-smaller);
-    padding: var(--popup-gap-thin);
+    font-size: var(--font-size-xsmall);
+    padding: 8px 12px;
     }
 :root.warn #unprocessedRequestWarning {
     display: flex;
     }
 #unprocessedRequestWarning > .dismiss {
+    cursor: pointer;
     flex-shrink: 0;
-    width: calc(var(--font-size) - 2px);
+    margin-inline-start: 8px;
+    width: 12px;
     }
 #unprocessedRequestWarning > .dismiss > svg {
     width: 100%;
     }
 
 #moreOrLess {
+    border-top: 1px solid var(--border-1);
+    color: var(--ink-3);
     column-gap: 0;
     display: grid;
+    font-size: 11px;
+    font-weight: 500;
     grid-template: auto / 1fr 1fr;
     justify-items: stretch;
-    margin: 1px 0 0 0;
+    margin: 0;
     }
 #moreOrLess > span {
+    align-items: center;
     cursor: pointer;
+    display: flex;
     margin: 0;
-    padding: var(--popup-gap-thin) var(--popup-gap);
+    padding: 6px 14px;
+    transition: background-color 120ms ease, color 120ms ease;
     user-select: none;
     white-space: nowrap;
     }
+#moreOrLess > span:hover {
+    color: var(--ink-1);
+    }
 :root.mobile #moreOrLess > span {
-    padding: var(--popup-gap);
+    padding: 10px 14px;
     }
 #moreButton .fa-icon {
     transform: rotate(180deg);
     }
 #lessButton {
-    border-inline-start: 1px solid var(--surface-1);
+    border-inline-start: 1px solid var(--border-1);
+    justify-content: flex-end;
     text-align: end;
     }
 #moreButton.disabled,
@@ -662,10 +855,10 @@ body.godMode #actionSelector > #dynaAllow {
 :root:not(.mobile) body[data-ui~="+captions"] .toolRibbon .caption {
     display: inherit;
     }
-:root:not(.mobile) .toolRibbon .tool,
-:root.mobile body.no-tooltips .toolRibbon .tool,
-:root.mobile body[data-ui~="-captions"] .toolRibbon .tool {
-    padding: var(--popup-gap) var(--popup-gap-thin);
+:root:not(.mobile) #extraTools .tool,
+:root.mobile body.no-tooltips #extraTools .tool,
+:root.mobile body[data-ui~="-captions"] #extraTools .tool {
+    padding: 4px 2px;
     }
 :root.mobile #no-popups,
 :root body[data-ui~="-no-popups"] #no-popups {
@@ -688,10 +881,13 @@ body:not([data-more*="b"]) [data-more="b"],
 body:not([data-more*="c"]) [data-more="c"],
 body:not([data-more*="d"]) [data-more="d"],
 body:not([data-more*="f"]) [data-more="f"] {
+    border: 0 !important;
     height: 0;
     margin-bottom: 0 !important;
     margin-top: 0 !important;
     overflow-y: hidden;
+    padding-bottom: 0 !important;
+    padding-top: 0 !important;
     visibility: hidden;
     }
 body[data-more*="d"] hr[data-more="a"] {
@@ -755,25 +951,24 @@ body:not([data-more*="e"]) [data-more="e"] {
     --popup-gap: calc(var(--font-size) * 0.875);
     }
 :root.desktop body:not(.off) #switch:hover {
-    fill: rgb(var(--popup-power-ink-rgb) / 90%);
+    opacity: 0.9;
     }
 :root.desktop body.off #switch:hover {
-    stroke: var(--popup-power-ink);
+    background-color: var(--border-3);
     }
 :root.desktop .rulesetTools [id]:hover {
-    background-color: var(--popup-ruleset-tool-surface-hover);
-    }
-:root.desktop .rulesetTools [id]:hover > svg {
-    fill: var(--ink-2);
+    background-color: var(--surface-3);
+    border-color: var(--border-2);
+    color: var(--ink-1);
     }
 :root.desktop #firewall {
+    border-inline-end: 1px solid var(--border-1);
     direction: rtl;
     line-height: 1.4;
     }
-:root.desktop .tool:hover {
-    background-color: var(--popup-toolbar-surface-hover);
+:root.desktop #basicTools .tool:hover {
+    background-color: var(--surface-3);
     }
 :root.desktop #moreOrLess > span:hover {
-    background-color: var(--surface-2);
-    /* background-color: var(--popup-toolbar-surface-hover); */
+    background-color: var(--surface-3);
     }

@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "uBlock Origin Lite",
+    "message": "uZero MV3",
     "description": "extension name."
   },
   "extShortDesc": {
-    "message": "Trình chặn nội dung hiệu quả. Chặn quảng cáo, trình theo dõi, công cụ khai thác tiền số và hơn thế nữa ngay sau khi cài đặt.",
+    "message": "Trình chặn nội dung MV3 tối ưu dựa trên uBlock Origin Lite.",
     "description": "this will be in the Chrome web store: must be 132 characters or less"
   },
   "perRulesetStats": {
@@ -12,7 +12,7 @@
     "description": "Appears aside each filter list in the _3rd-party filters_ pane"
   },
   "dashboardName": {
-    "message": "uBO Lite — Bảng điều khiển",
+    "message": "uZero MV3 — Bảng điều khiển",
     "description": "English: uBO Lite — Dashboard"
   },
   "settingsPageName": {
@@ -231,17 +231,33 @@
     "message": "không có bộ lọc",
     "description": "Name of blocking mode 0"
   },
+  "filteringMode0Short": {
+    "message": "Tắt",
+    "description": "Short segmented label for mode 0"
+  },
   "filteringMode1Name": {
     "message": "cơ bản",
     "description": "Name of blocking mode 1"
+  },
+  "filteringMode1Short": {
+    "message": "Cơ bản",
+    "description": "Short segmented label for mode 1"
   },
   "filteringMode2Name": {
     "message": "tối ưu",
     "description": "Name of blocking mode 2"
   },
+  "filteringMode2Short": {
+    "message": "Tối ưu",
+    "description": "Short segmented label for mode 2"
+  },
   "filteringMode3Name": {
     "message": "hoàn toàn",
     "description": "Name of blocking mode 3"
+  },
+  "filteringMode3Short": {
+    "message": "Tối đa",
+    "description": "Short segmented label for mode 3"
   },
   "basicFilteringModeDescription": {
     "message": "Chế độ lọc mạng cơ bản từ các danh sách bộ lọc đã chọn.\n\nKhông yêu cầu quyền về đọc và thay đổi dữ liệu trên các trang web.",

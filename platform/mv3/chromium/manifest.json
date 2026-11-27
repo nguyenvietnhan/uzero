@@ -7,7 +7,7 @@
     },
     "default_popup": "popup.html"
   },
-  "author": "Raymond Hill",
+  "author": "Raymond Hill & contributors (uZero fork)",
   "background": {
       "service_worker": "/js/background.js",
       "type": "module"
@@ -50,7 +50,7 @@
     "unlimitedStorage",
     "userScripts"
   ],
-  "short_name": "uBO Lite",
+  "short_name": "uZero MV3",
   "storage": {
     "managed_schema": "managed_storage.json"
   },

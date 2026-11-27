@@ -1,397 +1,397 @@
 /**
 
-    References:
-      https://protocol.mozilla.org/
-      https://material.io/
+    uZero — Monochrome Zinc Precision Theme
+    Harmonized with VeloShot design language (flat surfaces, crisp 1px borders,
+    zinc neutral hierarchy, and cerulean #0077b6 brand accent).
 
-    Color names from:
-      https://protocol.mozilla.org/docs/fundamentals/color.html
-
-    Tools:
-      Lightness validator: https://www.hsluv.org/
-      Contrast validator: https://bernaferrari.github.io/color-studio/#/
+    Preserves all upstream CSS custom property names from uBlock Origin
+    for full compatibility across Firefox MV2 and Chromium MV3.
 */
 :root {
-    --blue-5: 170 242 255;
-    --blue-10: 128 235 255;
-    --blue-20: 0 221 255;
-    --blue-30: 0 179 244;
-    --blue-40: 0 144 237;
-    --blue-50: 0 96 223;
-    --blue-60: 2 80 187;
-    --blue-70: 5 64 150;
-    --blue-80: 7 48 114;
-    --blue-90: 9 32 77;
-    --dark-gray-10: 82 82 94;
-    --dark-gray-20: 74 74 85;
-    --dark-gray-30: 66 65 77;
-    --dark-gray-40: 58 57 68;
-    --dark-gray-50: 50 49 60;
-    --dark-gray-60: 43 42 51;
-    --dark-gray-70: 35 34 43;
-    --dark-gray-80: 28 27 34;
-    --dark-gray-90: 21 20 26;
-    --green-30: 136 255 209;
-    --green-40: 84 255 189;
-    --green-50: 63 225 176;
-    --green-60: 42 195 162;
-    --green-65: 21 165 149;
-    --green-70: 0 135 135;
-    --green-80: 0 94 94;
-    --ink-10: 57 52 115;
-    --ink-80: 32 18 58;
-    --light-gray-10: 249 249 251;
-    --light-gray-20: 240 240 244;
-    --light-gray-30: 224 224 230;
-    --light-gray-40: 207 207 216;
-    --light-gray-50: 191 191 201;
-    --light-gray-60: 175 175 186;
-    --light-gray-70: 159 159 173;
-    --light-gray-80: 143 143 158;
-    --light-gray-90: 128 128 143;
-    --orange-5: 255 244 222;
-    --orange-10: 255 213 178;
-    --orange-20: 255 181 135;
-    --orange-30: 255 162 102;
-    --orange-40: 255 138 80;
-    --orange-50: 255 113 57;
-    --orange-60: 226 89 32;
-    --orange-70: 204 61 0;
-    --orange-80: 158 40 11;
-    --orange-90: 124 21 4;
-    --purple-5: 247 226 255;
-    --purple-10: 246 184 255;
-    --purple-20: 246 143 255;
-    --purple-30: 247 112 255;
-    --purple-40: 215 76 240;
-    --purple-50: 184 51 225;
-    --purple-60: 149 43 185;
-    --purple-70: 114 34 145;
-    --purple-80: 78 26 105;
-    --purple-90: 43 17 65;
-    --red-20: 255 154 162;
-    --red-30: 255 132 139;
-    --red-40: 255 106 117;
-    --red-50: 255 79 94;
-    --red-60: 226 40 80;
-    --red-70: 197 0 66;
-    --violet-5: 231 223 255;
-    --violet-10: 217 191 255;
-    --violet-20: 203 158 255;
-    --violet-30: 198 137 255;
-    --violet-40: 171 113 255;
-    --violet-50: 144 89 255;
-    --violet-60: 117 66 229;
-    --violet-70: 89 42 203;
-    --violet-80: 69 39 141;
-    --violet-90: 50 28 100;
-    --yellow-5: 255 255 204;
-    --yellow-10: 255 255 152;
-    --yellow-20: 255 234 128;
-    --yellow-30: 255 213 103;
-    --yellow-40: 255 189 79;
-    --yellow-50: 255 164 54;
-    --yellow-60: 226 127 46;
-    --yellow-70: 196 90 39;
-    --yellow-80: 167 52 31;
-    --yellow-90: 150 14 24;
+    --blue-5: 224 242 254;
+    --blue-10: 186 230 253;
+    --blue-20: 125 211 252;
+    --blue-30: 56 189 248;
+    --blue-40: 28 163 236;
+    --blue-50: 0 119 182;
+    --blue-60: 8 80 120;
+    --blue-70: 7 64 98;
+    --blue-80: 6 48 76;
+    --blue-90: 4 32 54;
+    --dark-gray-10: 82 82 91;
+    --dark-gray-20: 63 63 70;
+    --dark-gray-30: 52 52 58;
+    --dark-gray-40: 44 44 50;
+    --dark-gray-50: 39 39 42;
+    --dark-gray-60: 31 31 35;
+    --dark-gray-70: 24 24 27;
+    --dark-gray-80: 18 18 21;
+    --dark-gray-90: 9 9 11;
+    --green-30: 134 239 172;
+    --green-40: 74 222 128;
+    --green-50: 34 197 94;
+    --green-60: 22 163 74;
+    --green-65: 21 128 61;
+    --green-70: 22 101 52;
+    --green-80: 20 83 45;
+    --ink-10: 63 63 70;
+    --ink-80: 24 24 27;
+    --light-gray-10: 250 250 250;
+    --light-gray-20: 244 244 245;
+    --light-gray-30: 228 228 231;
+    --light-gray-40: 212 212 216;
+    --light-gray-50: 161 161 170;
+    --light-gray-60: 148 148 158;
+    --light-gray-70: 113 113 122;
+    --light-gray-80: 82 82 91;
+    --light-gray-90: 63 63 70;
+    --orange-5: 255 247 237;
+    --orange-10: 255 237 213;
+    --orange-20: 254 215 170;
+    --orange-30: 253 186 116;
+    --orange-40: 251 146 60;
+    --orange-50: 249 115 22;
+    --orange-60: 234 88 12;
+    --orange-70: 194 65 12;
+    --orange-80: 154 52 18;
+    --orange-90: 124 45 18;
+    --purple-5: 250 245 255;
+    --purple-10: 243 232 255;
+    --purple-20: 233 213 255;
+    --purple-30: 216 180 254;
+    --purple-40: 192 132 252;
+    --purple-50: 168 85 247;
+    --purple-60: 147 51 234;
+    --purple-70: 126 34 206;
+    --purple-80: 107 33 168;
+    --purple-90: 88 28 135;
+    --red-20: 254 202 202;
+    --red-30: 252 165 165;
+    --red-40: 248 113 113;
+    --red-50: 239 68 68;
+    --red-60: 220 38 38;
+    --red-70: 185 28 28;
+    --violet-5: 245 243 255;
+    --violet-10: 237 233 254;
+    --violet-20: 221 214 254;
+    --violet-30: 196 181 253;
+    --violet-40: 167 139 250;
+    --violet-50: 139 92 246;
+    --violet-60: 124 58 237;
+    --violet-70: 109 40 217;
+    --violet-80: 91 33 182;
+    --violet-90: 76 29 149;
+    --yellow-5: 254 252 232;
+    --yellow-10: 254 249 195;
+    --yellow-20: 254 240 138;
+    --yellow-30: 253 224 71;
+    --yellow-40: 250 204 21;
+    --yellow-50: 234 179 8;
+    --yellow-60: 202 138 4;
+    --yellow-70: 161 98 7;
+    --yellow-80: 133 77 14;
+    --yellow-90: 113 63 18;
 
-    /*
-     * Reference gray: -light-gray-90, then calibrated with hsluv.org, where
-     * the number is Luv.
-     * 
-     * */
-    --gray-5: 16 16 22;
-    --gray-10: 27 27 35;
-    --gray-15: 37 37 47;
-    --gray-20: 47 47 59;
-    --gray-25: 58 58 72;
-    --gray-30: 69 69 85;
-    --gray-35: 81 81 98;
-    --gray-40: 93 93 110;
-    --gray-45: 105 105 121;
-    --gray-50: 118 118 133;
-    --gray-55: 131 131 145;
-    --gray-60: 144 144 156;
-    --gray-65: 157 157 168;
-    --gray-70: 170 170 180;
-    --gray-75: 184 184 192;
-    --gray-80: 198 198 204;
-    --gray-85: 212 212 217;
-    --gray-90: 226 226 229;
-    --gray-95: 240 240 242;
+    /* Tailwind Zinc-aligned neutral ramp */
+    --gray-5: 9 9 11;       /* zinc-950 */
+    --gray-10: 24 24 27;    /* zinc-900 */
+    --gray-15: 32 32 36;
+    --gray-20: 39 39 42;    /* zinc-800 */
+    --gray-25: 50 50 56;
+    --gray-30: 63 63 70;    /* zinc-700 */
+    --gray-35: 74 74 82;
+    --gray-40: 82 82 91;    /* zinc-600 */
+    --gray-45: 98 98 107;
+    --gray-50: 113 113 122; /* zinc-500 */
+    --gray-55: 137 137 146;
+    --gray-60: 161 161 170; /* zinc-400 */
+    --gray-65: 180 180 188;
+    --gray-70: 196 196 204;
+    --gray-75: 212 212 216; /* zinc-300 */
+    --gray-80: 228 228 231; /* zinc-200 */
+    --gray-85: 236 236 239;
+    --gray-90: 244 244 245; /* zinc-100 */
+    --gray-95: 250 250 250; /* zinc-50 */
 }
 
 /*
- * Font
- * 
- * */
+ * Typography (matching VeloShot system-sans + monospace tabular numerals)
+ */
 :root {
-    --font-size: 14px;
-    --font-size-smaller: calc(var(--font-size) - 1px);
-    --font-size-xsmall: calc(var(--font-size) - 3px);
-    --font-size-larger: 15px;
-    --font-family: Inter, sans-serif;
+    --font-size: 13px;
+    --font-size-smaller: 12px;
+    --font-size-xsmall: 11px;
+    --font-size-larger: 14px;
+    --font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --monospace-size: 12px;
 }
 
 :root.mobile {
-    --font-size: 16px;
-    --font-size-smaller: 14px;
-    --monospace-size: 13px;
+    --font-size: 15px;
+    --font-size-smaller: 13px;
+    --monospace-size: 12.5px;
 }
 
 /*
- * Default color theme
- * 
- * Tool: hsluv.org
- * 
- * */
-:root /* h255 */ {
-    --primary-5:   3  16  40; /* S:90 Luv:5 */
-   --primary-10:   5  27  59; /* S:90 Luv:10 */
-   --primary-20:  14  47  95; /* S:90 Luv:20 */
-   --primary-30:  24  69 134; /* S:90 Luv:30 */
-   --primary-40:  34  93 176; /* S:90 Luv:40 */
-   --primary-50:  45 117 219; /* S:90 Luv:50 */
-   --primary-60:  86 143 244; /* S:90 Luv:60 */
-   --primary-70: 137 170 247; /* S:90 Luv:70 */
-   --primary-80: 179 198 250; /* S:90 Luv:80 */
-   --primary-90: 218 226 252; /* S:90 Luv:90 */
-   --primary-95: 236 240 254; /* S:90 Luv:95 */
-    }
+ * Brand Cerulean ramp (VeloShot / uZero geometric blue #0077b6 -> #1ca3ec)
+ */
+:root {
+    --primary-5:    4  32  54;
+    --primary-10:   6  48  76;
+    --primary-20:   7  64  98;
+    --primary-30:   8  80 120;
+    --primary-40:   0 119 182;  /* #0077b6 VeloShot top bracket */
+    --primary-50:  28 163 236;  /* #1ca3ec VeloShot center core */
+    --primary-60:  56 189 248;
+    --primary-70: 125 211 252;
+    --primary-80: 186 230 253;
+    --primary-90: 224 242 254;
+    --primary-95: 240 249 255;
+}
 
 /*
- * Default dark theme starts here
- * 
- * https://github.com/uBlockOrigin/uBlock-issues/issues/1027#issuecomment-629641072
- *   Assign a default background color if dark mode is enabled -- hopefully
- *   this will avoid flashes of white background until the document's own CSS
- *   overrides the default color value below.
- * 
- * */
+ * Surface hierarchy (Light default: pure white + zinc-50/100; Dark: zinc-950/900/800)
+ */
 @media (prefers-color-scheme: light) {
     :root {
         --surface-0-rgb: 255 255 255;
-        --surface-1: rgb(var(--gray-95));
-        --surface-2: rgb(var(--gray-90));
-        --surface-3: rgb(var(--gray-80));
+        --surface-1: #ffffff;
+        --surface-2: #fafafa;
+        --surface-3: #f4f4f5;
     }
 }
 @media (prefers-color-scheme: dark) {
     :root {
-        --surface-0-rgb: 0 0 0;
-        --surface-1: rgb(var(--gray-10));
-        --surface-2: rgb(var(--gray-20));
-        --surface-3: rgb(var(--gray-30));
+        --surface-0-rgb: 18 18 21;
+        --surface-1: #121215;
+        --surface-2: #18181b;
+        --surface-3: #27272a;
     }
 }
 
 :root.light {
     --surface-0-rgb: 255 255 255;
-    --surface-1: rgb(var(--gray-95));
-    --surface-2: rgb(var(--gray-90));
-    --surface-3: rgb(var(--gray-80));
+    --surface-1: #ffffff;
+    --surface-2: #fafafa;
+    --surface-3: #f4f4f5;
 }
 
 :root.dark {
-    --surface-0-rgb: 0 0 0;
-    --surface-1: rgb(var(--gray-10));
-    --surface-2: rgb(var(--gray-20));
-    --surface-3: rgb(var(--gray-30));
+    --surface-0-rgb: 18 18 21;
+    --surface-1: #121215;
+    --surface-2: #18181b;
+    --surface-3: #27272a;
 }
 
 /*
- * Components
- * 
- * */
+ * Component Tokens — Light Mode (VeloShot Monochrome Zinc Precision)
+ */
 :root {
-    --font-size: 14px;
+    --ubo-red: #dc2626;
 
-    --ubo-red: #800000;
-
-    --elevation-up-surface: black;
+    --elevation-up-surface: #18181b;
     --elevation-up1-opacity: 4%;
     --elevation-up2-opacity: 8%;
-    --elevation-down-surface: white;
-    --elevation-down1-opacity: 16%;
-    --elevation-down2-opacity: 32%;
+    --elevation-down-surface: #ffffff;
+    --elevation-down1-opacity: 14%;
+    --elevation-down2-opacity: 26%;
 
-    /* https://material.io/design/color/text-legibility.html#text-backgrounds */
-    --ink-rgb: var(--ink-80);
-    --ink-0: black;
-    --ink-100: white;
+    --ink-rgb: 24 24 27; /* #18181b zinc-900 */
+    --ink-0: #09090b;
+    --ink-100: #ffffff;
 
-    --border-1: rgb(var(--gray-75));
-    --border-2: rgb(var(--gray-70));
-    --border-3: rgb(var(--gray-65));
-    --border-4: rgb(var(--gray-60));
+    --border-1: #e4e4e7; /* zinc-200 */
+    --border-2: #d4d4d8; /* zinc-300 */
+    --border-3: #a1a1aa; /* zinc-400 */
+    --border-4: #71717a; /* zinc-500 */
 
+    /* Primary monochrome action accent (VeloShot zinc-900 solid controls) */
     --accent-ink-3: var(--ink-1);
-    --accent-surface-1: rgb(var(--primary-40));
+    --accent-surface-1: #18181b;
+    --segmented-track: rgb(228 228 231 / 80%); /* zinc-200/80 exact VeloShot track */
+    --segmented-pill-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+    --dashboard-canvas: #f4f4f5; /* zinc-100 matching VeloShot Viewer canvas */
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 4%);
 
-    --link-ink: rgb(var(--primary-40));
-    --link-hover-ink: rgb(var(--primary-30));
+    --link-ink: #0077b6;
+    --link-hover-ink: #085078;
 
-    /* buttons */
-    --button-surface-rgb: var(--gray-80);
+    /* Buttons (VeloShot crisp bordered white secondary, solid zinc-900 preferred) */
+    --button-surface-rgb: 255 255 255;
+    --button-border-color: #e4e4e7;
+    --button-hover-surface: #fafafa;
+    --button-hover-border: #d4d4d8;
+    --button-preferred-hover-surface: #27272a;
 
-    --dashboard-tab-active-ink-rgb: var(--primary-40);
-    --dashboard-tab-focus-surface-rgb: var(--primary-90);
-    --dashboard-highlight-surface-rgb: var(--primary-90);
+    --dashboard-tab-active-ink-rgb: 24 24 27;
+    --dashboard-tab-focus-surface-rgb: 244 244 245;
+    --dashboard-highlight-surface-rgb: 244 244 245;
 
-    --dashboard-happy-green: rgb(var(--green-65));
+    --dashboard-happy-green: rgb(var(--green-60));
 
-    /* popup panel */
-    --popup-cell-cname-ink: #0054d7; /* h260 S:100 Luv:40 */;
-    --popup-cell-label-mixed-surface: #c29100; /* TODO: fix */
+    /* Popup panel */
+    --popup-cell-cname-ink: #0077b6;
+    --popup-cell-label-mixed-surface: #d97706;
     --popup-icon-x-ink: rgb(var(--red-60));
-    --popup-power-ink-rgb: var(--primary-50);
+    --popup-power-ink-rgb: 24 24 27;
 
-    /* horizontal line separator */
-    --hr-ink: var(--surface-2);
+    /* Horizontal line separator */
+    --hr-ink: var(--border-1);
 
-    /* cloud widget */
-    --cloud-total-used-surface: rgb(var(--violet-60) / 25%);
-    --cloud-used-surface: rgb(var(--violet-60));
+    /* Cloud widget */
+    --cloud-total-used-surface: rgb(var(--primary-50) / 20%);
+    --cloud-used-surface: rgb(var(--primary-40));
 
-    /* misc */
-    --error-surface: #c00004; /* h:12 S:100 Luv:40 */
+    /* Misc */
+    --error-surface: #dc2626;
 
-    /* codemirror */
-    --cm-active-line: rgb(var(--gray-90));
-    --cm-cursor: var(--ink-0);
-    --cm-foldmarker-ink: rgb(var(--blue-40));
-    --cm-gutter-border: var(--surface-1);
+    /* CodeMirror */
+    --cm-active-line: #f4f4f5;
+    --cm-cursor: #18181b;
+    --cm-foldmarker-ink: rgb(var(--primary-40));
+    --cm-gutter-border: var(--border-1);
     --cm-gutter-ink: var(--ink-3);
-    --cm-gutter-surface: var(--surface-2);
+    --cm-gutter-surface: #fafafa;
     --cm-matchingbracket: rgb(var(--green-30));
-    --cm-merge-copy-ink: rgb(var(--blue-50));
+    --cm-merge-copy-ink: rgb(var(--primary-40));
     --cm-merge-chunk-border: rgb(var(--surface-0-rgb) / 40%);
     --cm-merge-chunk-surface: rgb(var(--surface-0-rgb) / 40%);
-    --cm-negative: #e32f00; /* h:15 S:100 Luv:50 */
-    --cm-positive: #008a21; /* h:130 S:100 Luv:50 */
-    --cm-selection-surface: rgb(var(--gray-80));
+    --cm-negative: #dc2626;
+    --cm-positive: #16a34a;
+    --cm-selection-surface: #e4e4e7;
     --cm-selection-focused-surface: rgb(var(--primary-80));
-    --cm-searching-ink: black;
-    --cm-searching-surface: #fee300cc /* h75 S:100 Luv:90 a:80% */;
-    --cm-search-match-surface: rgb(var(--yellow-40) / 50%);
+    --cm-searching-ink: #18181b;
+    --cm-searching-surface: #fde047cc;
+    --cm-search-match-surface: rgb(var(--yellow-40) / 45%);
 
-    /* syntax highlight: static filtering */
+    /* Syntax highlight: static filtering */
     --sf-comment-ink: var(--ink-3);
-    --sf-def-ink: #3c3aff; /* h:266 S:100 Luv:40 */
+    --sf-def-ink: #0077b6;
     --sf-directive-ink: var(--ink-1);
-    --sf-error-ink: #ff8981; /* h15 S:100 Luv:70 */
-    --sf-error-surface: #ff898133; /* h15 S:100 Luv:70 @ 20% */
-    --sf-keyword-ink: #9b00ca; /* h:290 S:100 Luv:40 */
+    --sf-error-ink: #dc2626;
+    --sf-error-surface: #fef2f2;
+    --sf-keyword-ink: #7c3aed;
     --sf-notice-ink: var(--ink-4);
     --sf-readonly-ink: var(--ink-3);
-    --sf-tag-ink: #006e2e /* h:135 S:100 Luv:40 */;
+    --sf-tag-ink: #15803d;
     --sf-unicode-ink: var(--ink-1);
-    --sf-value-ink: #974900 /* h:30 S:100 Luv:40 */;
+    --sf-value-ink: #b45309;
     --sf-variable-ink: var(--ink-1);
-    --sf-warning-ink: #ffbb03; /* h:50 S:100 Luv:70 */
-    --sf-warning-surface: #e49d0033; /* h:50 S:100 Luv:70 @ 20% */
+    --sf-warning-ink: #d97706;
+    --sf-warning-surface: #fffbeb;
 
-    /* syntax highlight: dynamic filtering */
+    /* Syntax highlight: dynamic filtering */
     --df-allow-ink: var(--cm-positive);
     --df-block-ink: var(--cm-negative);
-    --df-noop-ink: rgb(var(--dark-gray-10));
+    --df-noop-ink: #52525b;
 
-    /* logger */
-    --logger-modified-surface: #0000c010;
-    --logger-modified-em-surface: #0000c028;
-    --logger-redirected-surface: rgb(var(--yellow-5) / 50%);
-    --logger-scriptlet-surface: rgb(var(--yellow-30) / 50%);
-}
-
-/* https://material.io/design/color/dark-theme.html */
-:root.dark {
-    --elevation-down-surface: black;
-    --elevation-down1-opacity: 16%;
-    --elevation-down2-opacity: 32%;
-    --elevation-up-surface: white;
-    --elevation-up1-opacity: 12%;
-    --elevation-up2-opacity: 24%;
-
-    --ink-rgb: var(--gray-90);
-    --ink-0: white;
-    --ink-100: black;
-
-    --border-1: rgb(var(--gray-35));
-    --border-2: rgb(var(--gray-40));
-    --border-3: rgb(var(--gray-45));
-    --border-4: rgb(var(--gray-50));
-
-    --accent-surface-1: rgb(var(--primary-70));
-
-    --link-ink: rgb(var(--primary-70));
-    --link-hover-ink: rgb(var(--primary-80));
-
-    /* buttons */
-    --button-surface-rgb: var(--gray-30);
-
-    --dashboard-tab-active-ink-rgb: var(--primary-70);
-    --dashboard-tab-focus-surface-rgb: var(--primary-20);
-    --dashboard-highlight-surface-rgb: var(--primary-20);
-
-    /* popup panel */
-    --popup-cell-cname-ink: #93a6ff; /* h260 S:100 Luv:70 */;
-    --popup-cell-label-mixed-surface: hsla(45, 100%, 38%, 1); /* TODO: fix */
-    --popup-icon-x-ink: rgb(var(--red-50));
-    --popup-power-ink-rgb: var(--primary-60);
-
-    /* cloud widget */
-    --cloud-total-used-surface: rgb(var(--violet-20) / 25%);
-    --cloud-used-surface: rgb(var(--violet-20));
-
-    /* misc */
-    --error-surface: #ff5354; /* h:12 S:100 Luv:60 */
-
-    /* codemirror */
-    --cm-active-line: rgb(var(--gray-20));
-    --cm-merge-copy-ink: rgb(var(--blue-30));
-    --cm-foldmarker-ink: rgb(var(--blue-20));
-    --cm-matchingbracket: rgb(var(--green-30) / 50%);
-    --cm-negative: #ff8982; /* h:15 S:100 Luv:70 */
-    --cm-positive: #00c634; /* h:130 S:100 Luv:70 */
-    --cm-selection-surface: rgb(var(--gray-40));
-    --cm-selection-focused-surface: rgb(var(--primary-40));
-    --cm-searching-ink: black;
-    --cm-searching-surface: #fee300cc /* h75 S:100 Luv:90 a:80% */;
-
-    /* syntax highlight: static filtering */
-    --sf-comment-ink: var(--ink-3);
-    --sf-def-ink: #a2a2ff; /* h:266 S:100 Luv:70 */
-    --sf-error-ink: #ff8981; /* h15 S:100 Luv:70 */
-    --sf-error-surface: #ff898166; /* h15 S:100 Luv:70 @ 40% */
-    --sf-keyword-ink: #d78dff; /* h:290 S:100 Luv:70 */
-    --sf-tag-ink: #00c559 /* h:135 S:100 Luv:70 */;
-    --sf-value-ink: #ff8d48 /* h:30 S:100 Luv:70 */;
-    --sf-variable-ink: var(--ink-1);
-    --sf-warning-ink: #e49d00; /* h:50 S:100 Luv:70 */
-    --sf-warning-surface: #e49d0066; /* h:50 S:100 Luv:50 @ 40% */
-
-    /* syntax highlight: dynamic filtering */
-    --df-noop-ink: var(--ink-3);
-
-    /* logger */
-    --logger-modified-surface: #663efd60;
-    --logger-redirected-surface: rgb(var(--yellow-5) / 40%);
+    /* Logger */
+    --logger-modified-surface: rgb(var(--primary-50) / 8%);
+    --logger-modified-em-surface: rgb(var(--primary-50) / 18%);
+    --logger-redirected-surface: rgb(var(--yellow-20) / 45%);
     --logger-scriptlet-surface: rgb(var(--yellow-30) / 40%);
 }
 
+/*
+ * Component Tokens — Dark Mode (Harmonized Zinc-950 Precision Dark)
+ */
 :root.dark {
+    --elevation-down-surface: #09090b;
+    --elevation-down1-opacity: 18%;
+    --elevation-down2-opacity: 32%;
+    --elevation-up-surface: #fafafa;
+    --elevation-up1-opacity: 8%;
+    --elevation-up2-opacity: 14%;
+
+    --ink-rgb: 250 250 250; /* #fafafa zinc-50 */
+    --ink-0: #ffffff;
+    --ink-100: #09090b;
+
+    --border-1: #27272a; /* zinc-800 */
+    --border-2: #3f3f46; /* zinc-700 */
+    --border-3: #52525b; /* zinc-600 */
+    --border-4: #71717a; /* zinc-500 */
+
+    /* Inverted monochrome accent in dark mode */
+    --accent-surface-1: #fafafa;
+    --accent-ink-1: #18181b;
+    --segmented-track: #27272a;
+    --segmented-pill-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+    --dashboard-canvas: #09090b; /* zinc-950 deep canvas */
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 28%);
+
+    --link-ink: #38bdf8;
+    --link-hover-ink: #7dd3fc;
+
+    /* Buttons */
+    --button-surface-rgb: 24 24 27;
+    --button-border-color: #27272a;
+    --button-hover-surface: #27272a;
+    --button-hover-border: #3f3f46;
+    --button-preferred-hover-surface: #e4e4e7;
+
+    --dashboard-tab-active-ink-rgb: 250 250 250;
+    --dashboard-tab-focus-surface-rgb: 39 39 42;
+    --dashboard-highlight-surface-rgb: 39 39 42;
+
+    /* Popup panel */
+    --popup-cell-cname-ink: #38bdf8;
+    --popup-cell-label-mixed-surface: #f59e0b;
+    --popup-icon-x-ink: rgb(var(--red-40));
+    --popup-power-ink-rgb: 250 250 250;
+
+    /* Cloud widget */
+    --cloud-total-used-surface: rgb(var(--primary-50) / 22%);
+    --cloud-used-surface: rgb(var(--primary-60));
+
+    /* Misc */
+    --error-surface: #f87171;
+
+    /* CodeMirror */
+    --cm-active-line: #18181b;
+    --cm-cursor: #fafafa;
+    --cm-gutter-surface: #09090b;
+    --cm-merge-copy-ink: rgb(var(--primary-60));
+    --cm-foldmarker-ink: rgb(var(--primary-60));
+    --cm-matchingbracket: rgb(var(--green-40) / 35%);
+    --cm-negative: #f87171;
+    --cm-positive: #4ade80;
+    --cm-selection-surface: #3f3f46;
+    --cm-selection-focused-surface: rgb(var(--primary-30));
+    --cm-searching-ink: #09090b;
+    --cm-searching-surface: #fde047cc;
+
+    /* Syntax highlight: static filtering */
+    --sf-comment-ink: var(--ink-3);
+    --sf-def-ink: #38bdf8;
+    --sf-error-ink: #f87171;
+    --sf-error-surface: rgb(239 68 68 / 20%);
+    --sf-keyword-ink: #c084fc;
+    --sf-tag-ink: #4ade80;
+    --sf-value-ink: #fb923c;
+    --sf-variable-ink: var(--ink-1);
+    --sf-warning-ink: #facc15;
+    --sf-warning-surface: rgb(250 204 21 / 18%);
+
+    /* Syntax highlight: dynamic filtering */
+    --df-noop-ink: var(--ink-3);
+
+    /* Logger */
+    --logger-modified-surface: rgb(var(--primary-50) / 18%);
+    --logger-redirected-surface: rgb(var(--yellow-50) / 18%);
+    --logger-scriptlet-surface: rgb(var(--yellow-40) / 22%);
+
     color-scheme: dark light;
 }
 
 /*
- * Shared declarations
- * */
+ * Shared Computed Tokens
+ */
 :root {
-    --high-em: 87%;
-    --medium-em: 60%;
-    --low-em: 38%;
+    --high-em: 82%;
+    --medium-em: 58%;
+    --low-em: 40%;
 
     --surface-0: rgb(var(--surface-0-rgb));
 
@@ -403,51 +403,51 @@
     --accent-ink-1: var(--surface-0);
     --accent-ink-3: var(--ink-1);
 
-    --subtil-ink: var(--accent-surface-1);
+    --subtil-ink: var(--ink-3);
 
     --fieldset-header-surface: transparent;
-    --fieldset-header-ink: var(--ink-2);
+    --fieldset-header-ink: var(--ink-1);
 
     --native-control-opacity: 0;
 
     --button-ink: var(--ink-1);
     --button-surface: rgb(var(--button-surface-rgb));
-    --button-border-size: 0;
-    --button-border-radius: 5px;
+    --button-border-size: 1px;
+    --button-border-radius: 6px;
     --button-preferred-ink: var(--accent-ink-1);
     --button-preferred-surface: var(--accent-surface-1);
     --button-disabled-surface: var(--surface-3);
     --button-disabled-filter: opacity(50%);
 
-    --checkbox-size: calc(var(--font-size) + 2px);
-    --checkbox-ink: var(--ink-3);
+    --checkbox-size: 16px;
+    --checkbox-ink: var(--border-2);
     --checkbox-checked-ink: var(--accent-surface-1);
     --checkbox-disabled-filter: opacity(50%);
-    --checkbox-margin-end: calc(var(--font-size) * 0.75);
+    --checkbox-margin-end: 10px;
 
     --notice-ink: var(--accent-ink-1);
     --notice-surface: var(--accent-surface-1);
-    --notice-surface-shadow: #000 0 2px 8px;
+    --notice-surface-shadow: 0 4px 16px rgb(0 0 0 / 16%);
 
-    --dashboard-tab-ink: var(--ink-1);
+    --dashboard-tab-ink: var(--ink-3);
     --dashboard-tab-active-ink: rgb(var(--dashboard-tab-active-ink-rgb));
     --dashboard-tab-active-surface: transparent;
     --dashboard-tab-focus-surface: rgb(var(--dashboard-tab-focus-surface-rgb));
-    --dashboard-tab-hover-surface: var(--surface-2);
-    --dashboard-tab-hover-border: var(--surface-3);
+    --dashboard-tab-hover-surface: var(--surface-3);
+    --dashboard-tab-hover-border: var(--border-2);
 
-    /* info levels: normal, fyi, warn, error -- we want same Luv */
-    --info0-ink-rgb: 119 119 119; /* h:  0 S:  0 Luv:60 */
-    --info1-ink-rgb:  72 143 255; /* h:255 S:100 Luv:60 */
-    --info2-ink-rgb: 208 125   0; /* h: 40 S:100 Luv:60 */
-    --info3-ink-rgb: 255  82  94; /* h: 10 S:100 Luv:60 */
+    /* info levels: normal, fyi, warn, error */
+    --info0-ink-rgb: 113 113 122;
+    --info1-ink-rgb: 0 119 182;
+    --info2-ink-rgb: 217 119 6;
+    --info3-ink-rgb: 220 38 38;
     --info0-ink: rgb(var(--info0-ink-rgb));
     --info1-ink: rgb(var(--info1-ink-rgb));
     --info2-ink: rgb(var(--info2-ink-rgb));
     --info3-ink: rgb(var(--info3-ink-rgb));
 
     --popup-cell-surface: var(--surface-2);
-    --popup-cell-label-filter: opacity(40%);
+    --popup-cell-label-filter: opacity(65%);
     --popup-cell-allow-own-surface: rgb(var(--popup-cell-allow-own-surface-rgb));
     --popup-cell-allow-surface: rgb(var(--popup-cell-allow-surface-rgb));
     --popup-cell-noop-own-surface: rgb(var(--popup-cell-noop-own-surface-rgb));
@@ -455,12 +455,18 @@
     --popup-cell-block-own-surface: rgb(var(--popup-cell-block-own-surface-rgb));
     --popup-cell-block-surface: rgb(var(--popup-cell-block-surface-rgb));
     --popup-power-ink: rgb(var(--popup-power-ink-rgb));
-    --popup-toolbar-surface: rgb(var(--primary-80) / 15%);
-    --popup-toolbar-surface-hover: rgb(var(--primary-80) / 30%);
+    --popup-toolbar-surface: var(--surface-2);
+    --popup-toolbar-surface-hover: var(--surface-3);
     --popup-ruleset-tool-ink: var(--ink-1);
-    --popup-ruleset-tool-surface: rgb(var(--primary-80) / 15%);
-    --popup-ruleset-tool-surface-hover: rgb(var(--primary-80) / 20%);
+    --popup-ruleset-tool-surface: var(--surface-3);
+    --popup-ruleset-tool-surface-hover: var(--border-1);
     --popup-ruleset-tool-shadow: transparent;
+}
+
+:root.dark {
+    --info1-ink-rgb: 56 189 248;
+    --info2-ink-rgb: 251 191 36;
+    --info3-ink-rgb: 248 113 113;
 }
 
 @media (prefers-contrast: more) {
@@ -471,64 +477,52 @@
 }
 
 /*
- * Rule colors
- * */
+ * Dynamic Filtering Rule Colors
+ */
 :root:not(.dark):not(.colorBlind) {
-    --popup-cell-allow-own-surface-rgb:   0 127   0; /* h:127.7 S:100 Luv:45 */
-    --popup-cell-allow-surface-rgb:     129 202 129; /* h:127.7 S:50  Luv:75 */
-    --popup-cell-block-own-surface-rgb: 216   0   0; /* h:12.2  S:100 Luv:45 */
-    --popup-cell-block-surface-rgb:     224 172 172; /* h:12.2  S:50  Luv:75 */
-    --popup-cell-noop-own-surface-rgb:  107 107 107; /* h:0     S:0   Luv:45 */
-    --popup-cell-noop-surface-rgb:      185 185 185; /* h:0     S:0   Luv:75 */
+    --popup-cell-allow-own-surface-rgb:   22 163  74;
+    --popup-cell-allow-surface-rgb:      134 239 172;
+    --popup-cell-block-own-surface-rgb:  220  38  38;
+    --popup-cell-block-surface-rgb:      252 165 165;
+    --popup-cell-noop-own-surface-rgb:   113 113 122;
+    --popup-cell-noop-surface-rgb:       212 212 216;
 }
 
 :root.dark:not(.colorBlind) {
-    --popup-cell-allow-own-surface-rgb:   0 153   0; /* h:127.7 S:100 Luv:55 */
-    --popup-cell-allow-surface-rgb:      73 117  73; /* h:127.7 S:50  Luv:45 */
-    --popup-cell-block-own-surface-rgb: 255  40  40; /* h:12.2  S:100 Luv:55 */
-    --popup-cell-block-surface-rgb:     175  74  74; /* h:12.2  S:50  Luv:45 */
-    --popup-cell-noop-own-surface-rgb:  132 132 132; /* h:0     S:0   Luv:55 */
-    --popup-cell-noop-surface-rgb:       94  94  94; /* h:0     S:0   Luv:40 */
+    --popup-cell-allow-own-surface-rgb:   34 197  94;
+    --popup-cell-allow-surface-rgb:       22 101  52;
+    --popup-cell-block-own-surface-rgb:  239  68  68;
+    --popup-cell-block-surface-rgb:      153  27  27;
+    --popup-cell-noop-own-surface-rgb:   161 161 170;
+    --popup-cell-noop-surface-rgb:        63  63  70;
 }
 
 /*
- * Source for color-blind color scheme:
- * https://davidmathlogic.com/colorblind/
- * First pair in "Accessible palettes"
- * 
- * */
+ * Accessible Color-Blind Palette
+ */
 :root.colorBlind {
-    --popup-cell-allow-own-surface-rgb: 151 113   0; /* h:58.5 S:100 Luv:50 */
-    --popup-cell-block-own-surface-rgb:   0 120 216; /* h:252  S:100 Luv:50 */
-    --popup-cell-noop-own-surface-rgb:  119 119 119; /* h:0    S:0   Luv:50 */
-    --popup-cell-label-mixed-surface: #ff6a00;  /* TODO: fix */
+    --popup-cell-allow-own-surface-rgb: 151 113   0;
+    --popup-cell-block-own-surface-rgb:   0 119 182;
+    --popup-cell-noop-own-surface-rgb:  113 113 122;
+    --popup-cell-label-mixed-surface: #ea580c;
 }
 :root.colorBlind:not(.dark) {
-    --popup-cell-allow-surface-rgb:     223 178  92; /* h:58.5 S:75  Luv:75 */
-    --popup-cell-block-surface-rgb:     159 185 238; /* h:252  S:75  Luv:75 */
-    --popup-cell-noop-surface-rgb:      185 185 185; /* h:0    S:0   Luv:75 */
+    --popup-cell-allow-surface-rgb:     223 178  92;
+    --popup-cell-block-surface-rgb:     159 185 238;
+    --popup-cell-noop-surface-rgb:      212 212 216;
 }
 :root.dark.colorBlind {
-    --popup-cell-allow-surface-rgb:     115  91  44; /* h:58.5 S:75  Luv:40 */
-    --popup-cell-block-surface-rgb:      53  95 154; /* h:252  S:75  Luv:40 */
-    --popup-cell-noop-surface-rgb:       94  94  94; /* h:0    S:0   Luv:40 */
+    --popup-cell-allow-surface-rgb:     115  91  44;
+    --popup-cell-block-surface-rgb:      53  95 154;
+    --popup-cell-noop-surface-rgb:       63  63  70;
 }
 
 :root.classic:not(.dark) {
-    --notice-ink: rgb(var(--ink-80));
-    --notice-surface: rgb(var(--yellow-5));
-    --popup-power-ink-rgb: 0 110 254;
+    --notice-ink: #18181b;
+    --notice-surface: rgb(var(--yellow-10));
+    --popup-power-ink-rgb: 0 119 182;
     --popup-ruleset-tool-ink: var(--ink-1);
-    --popup-ruleset-tool-surface: rgb(var(--yellow-5) / 50%);
-    --popup-ruleset-tool-surface-hover: rgb(var(--yellow-5) / 75%);
-    --popup-ruleset-tool-shadow: rgb(var(--gray-85));
+    --popup-ruleset-tool-surface: rgb(var(--yellow-10) / 70%);
+    --popup-ruleset-tool-surface-hover: rgb(var(--yellow-20) / 75%);
+    --popup-ruleset-tool-shadow: var(--border-1);
 }
-
-/*
- * Experiment: use Firefox for Android dark theme colors
-:root.mobile.dark {
-    --gray-10: 43 42 51;
-    --gray-20: 66 65 77;
-    --ink-rgb: 251 251 254;
-}
-*/

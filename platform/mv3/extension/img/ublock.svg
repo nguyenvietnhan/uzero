@@ -1,69 +1,18 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   version="1.1"
-   viewBox="0 0 128 128"
-   height="128"
-   width="128"
-   id="svg86"
-   sodipodi:docname="ublock.svg"
-   inkscape:export-filename="../../platform/mv3/extension/img/icon_16.png"
-   inkscape:export-xdpi="12"
-   inkscape:export-ydpi="12"
-   inkscape:version="1.2.1 (9c6d41e410, 2022-07-14)"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <defs
-     id="defs90" />
-  <sodipodi:namedview
-     id="namedview88"
-     pagecolor="#ffffff"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
-     inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#d1d1d1"
-     showgrid="true"
-     inkscape:zoom="5.6734271"
-     inkscape:cx="-1.6744729"
-     inkscape:cy="76.232583"
-     inkscape:window-width="2560"
-     inkscape:window-height="1377"
-     inkscape:window-x="0"
-     inkscape:window-y="40"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="svg86">
-    <inkscape:grid
-       type="xygrid"
-       id="grid250"
-       spacingx="1"
-       spacingy="1"
-       empspacing="8" />
-  </sodipodi:namedview>
-  <g
-     style="display:inline;opacity:1"
-     id="g76">
-    <g
-       style="fill:#800000;fill-opacity:1;stroke:#ffffff;stroke-width:1.62100744;stroke-linecap:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;display:inline"
-       transform="matrix(0.6778654,0,0,0.56141828,-241.07537,-247.27712)"
-       id="g70" />
-    <g
-       transform="matrix(-0.6945203,0,0,0.56109687,375.02964,-247.42947)"
-       style="fill:#800000;fill-opacity:1;stroke:#ffffff;stroke-width:1.60191178000000001;stroke-linecap:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;display:inline;stroke-linejoin:round"
-       id="g74">
-      <path
-         d="m 447.83376,669.09921 c -80.63119,-57.03115 -80.63119,-57.03115 -80.63119,-199.60903 34.55623,0 46.07497,0 80.63119,-28.51558 m 0,228.12461 c 80.6312,-57.03115 80.6312,-57.03115 80.6312,-199.60903 -34.55623,0 -46.07497,0 -80.6312,-28.51558"
-         style="fill:#800000;fill-opacity:1;fill-rule:nonzero;stroke:#ffffff;stroke-width:1.60191178;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
-         id="path72" />
-    </g>
-  </g>
-  <rect
-     style="fill:#fefefe;fill-opacity:1;stroke-width:0.550132"
-     id="rect304"
-     width="63.999996"
-     height="12"
-     x="32"
-     y="58" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- uZero geometric segmented frame (matching VeloShot visual language) -->
+  <!-- Top-left corner bracket -->
+  <path d="M 14 58 L 14 28 A 14 14 0 0 1 28 14 L 58 14"
+        fill="none" stroke="#0077b6" stroke-width="14" stroke-linecap="butt" stroke-linejoin="round"/>
+  <!-- Top-right corner bracket -->
+  <path d="M 70 14 L 100 14 A 14 14 0 0 1 114 28 L 114 58"
+        fill="none" stroke="#0077b6" stroke-width="14" stroke-linecap="butt" stroke-linejoin="round"/>
+  <!-- Bottom-left corner bracket -->
+  <path d="M 14 70 L 14 100 A 14 14 0 0 0 28 114 L 58 114"
+        fill="none" stroke="#085078" stroke-width="14" stroke-linecap="butt" stroke-linejoin="round"/>
+  <!-- Bottom-right corner bracket -->
+  <path d="M 70 114 L 100 114 A 14 14 0 0 0 114 100 L 114 70"
+        fill="none" stroke="#085078" stroke-width="14" stroke-linecap="butt" stroke-linejoin="round"/>
+  <!-- Center geometric Zero ring with subtle precision slash -->
+  <circle cx="64" cy="64" r="21" fill="none" stroke="#1ca3ec" stroke-width="11"/>
+  <line x1="51" y1="77" x2="77" y2="51" stroke="#1ca3ec" stroke-width="8" stroke-linecap="round"/>
 </svg>

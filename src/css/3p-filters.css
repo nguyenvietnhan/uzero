@@ -6,10 +6,33 @@ body {
     margin-bottom: 6rem;
     }
 #actions {
-    background-color: var(--surface-1);
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 14px 0;
+    padding: 10px 14px;
     position: sticky;
-    top: 0;
+    top: 12px;
     z-index: 10;
+    }
+.body > div:not(#cloudWidget):not(#lists):not(:empty) {
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 14px;
+    padding: 12px 18px;
+    }
+#lists {
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    padding: 14px 18px;
     }
 #buttonUpdate.active {
     pointer-events: none;
@@ -44,10 +67,12 @@ body.working #actions button {
 .listExpander svg {
     transform: rotate(90deg);
     transform-origin: 50%;
+    transition: transform 140ms ease;
     }
 
 #lists .fa-icon:hover {
-    transform: scale(1.25);
+    color: var(--ink-1);
+    fill: var(--ink-1);
     }
 
 #lists .rootstats.expanded .listExpander svg {
@@ -112,7 +137,9 @@ body.working #actions button {
     color: var(--info0-ink);
         fill: var(--info0-ink);
     cursor: default;
-    font-size: var(--font-size-smaller);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xsmall);
+    font-variant-numeric: tabular-nums;
 }
 #lists .iconbar {
     column-gap: var(--default-gap-xxsmall);
@@ -164,7 +191,9 @@ body.working #actions button {
     color: var(--info0-ink);
         fill: var(--info0-ink);
     display: none;
+    font-family: var(--font-mono);
     font-size: var(--font-size-xsmall);
+    font-variant-numeric: tabular-nums;
     margin-inline-start: calc(var(--checkbox-size) + var(--checkbox-margin-end));
 }
 #lists .listEntry > .detailbar .leafstats {
@@ -206,7 +235,7 @@ body:not(.updating,.working) #lists .listEntry.checked.obsolete > .detailbar .ic
     }
 body.updating #lists .listEntry.checked.obsolete > .detailbar .iconbar .updating,
 body.working #lists .listEntry.checked.obsolete:not(.cached) > .detailbar .iconbar .updating {
-    animation: spin 1s steps(8) infinite;
+    animation: spin 0.9s linear infinite;
     display: inline-flex;
     }
 

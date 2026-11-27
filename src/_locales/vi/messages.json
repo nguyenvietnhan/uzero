@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "uBlock Origin",
+    "message": "uZero",
     "description": "extension name."
   },
   "extShortDesc": {
-    "message": "Cuối cùng, đã có một công cụ chặn quảng cáo hiệu quả, tiêu tốn ít CPU và bộ nhớ.",
+    "message": "Trình chặn quảng cáo tối ưu, nhẹ CPU và bộ nhớ dựa trên uBlock Origin.",
     "description": "this will be in the Chrome web store: must be 132 characters or less"
   },
   "dashboardName": {
-    "message": "uBlock₀ — Bảng điều khiển",
+    "message": "uZero — Bảng điều khiển",
     "description": "English: uBlock₀ — Dashboard"
   },
   "dashboardUnsavedWarning": {
@@ -48,7 +48,7 @@
     "description": "appears as tab name in dashboard"
   },
   "statsPageName": {
-    "message": "uBlock₀ — Nhật ký các yêu cầu",
+    "message": "uZero — Nhật ký các yêu cầu",
     "description": "Title for the logger window"
   },
   "aboutPageName": {

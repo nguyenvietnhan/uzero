@@ -19,6 +19,7 @@
 */
 
 body {
+    background-color: var(--surface-2);
     display: flex;
     padding: var(--default-gap-xxlarge) var(--default-gap-small);
     justify-content: center;
@@ -31,6 +32,11 @@ body.loading {
     }
 
 #rootContainer {
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    box-sizing: border-box;
+    padding: 28px;
     width: min(100%, 640px);
     }
 #rootContainer > * {
@@ -54,14 +60,13 @@ q {
     word-break: break-all;
     }
 #warningSign {
-    color: var(--accent-surface-1);
-        fill: var(--accent-surface-1);
-    font-size: 96px;
+    color: var(--error-surface);
+    font-size: 48px;
     line-height: 1;
     width: 100%;
     }
 :root.mobile #warningSign {
-    font-size: 64px;
+    font-size: 40px;
     }
 #theURL {
     color: var(--ink-2);

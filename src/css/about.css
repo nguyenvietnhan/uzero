@@ -1,3 +1,19 @@
+/* uZero MV2 — About Pane Card */
 body {
-    margin-bottom: 6rem;
-    }
+    margin: 0;
+    padding: 20px 24px 56px;
+}
+body > .body {
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    padding: 20px 22px;
+}
+#aboutNameVer {
+    color: var(--ink-1);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-top: 0;
+}

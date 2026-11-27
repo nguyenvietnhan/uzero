@@ -47,7 +47,7 @@ async function setFilteringMode(level, commit = false) {
     modeSlider.dataset.level = level;
     if ( qs$('.filteringModeSlider.moving') === null ) {
         dom.text(
-            '#filteringModeText > span:nth-of-type(1)',
+            '#filteringModeText .modeValue > span:nth-of-type(1)',
             i18n$(`filteringMode${level}Name`)
         );
     }
@@ -87,7 +87,7 @@ async function commitFilteringMode() {
         }
     }
     dom.text(
-        '#filteringModeText > span:nth-of-type(1)',
+        '#filteringModeText .modeValue > span:nth-of-type(1)',
         i18n$(`filteringMode${afterLevel}Name`)
     );
     const actualLevel = await sendMessage({
@@ -122,34 +122,35 @@ async function commitFilteringMode() {
         const l1 = Math.min(Math.max(l0 + mx1 - mx0, 0), lMax);
         let level = Math.floor(l1 * BLOCKING_MODE_MAX / lMax);
         if ( qs$('body[dir="rtl"]') !== null ) {
-            level = 3 - level;
+            level = BLOCKING_MODE_MAX - level;
         }
         const modeSlider = qs$('.filteringModeSlider');
         if ( `${level}` === modeSlider.dataset.level ) { return; }
         dom.text(
-            '#filteringModeText > span:nth-of-type(2)',
+            '#filteringModeText .modeValue > span:nth-of-type(2)',
             i18n$(`filteringMode${level}Name`)
         );
         setFilteringMode(level);
     };
 
     const moveAsync = ev => {
-        if ( timer !== undefined ) { return; }
         mx1 = ev.pageX;
+        if ( timer !== undefined ) { return; }
         timer = self.requestAnimationFrame(move);
     };
 
     const stop = ev => {
-        if ( ev.button !== 0 ) { return; }
+        if ( ev && ev.button !== undefined && ev.button !== 0 ) { return; }
         const modeSlider = qs$('.filteringModeSlider');
         if ( dom.cl.has(modeSlider, 'moving') === false ) { return; }
         dom.cl.remove(modeSlider, 'moving');
         self.removeEventListener('mousemove', moveAsync, { capture: true });
         self.removeEventListener('mouseup', stop, { capture: true });
-        dom.text('#filteringModeText > span:nth-of-type(2)', '');
+        self.removeEventListener('blur', stop);
+        dom.text('#filteringModeText .modeValue > span:nth-of-type(2)', '');
         commitFilteringMode();
-        ev.stopPropagation();
-        ev.preventDefault();
+        ev?.stopPropagation?.();
+        ev?.preventDefault?.();
         if ( timer !== undefined ) {
             self.cancelAnimationFrame(timer);
             timer = undefined;
@@ -165,12 +166,13 @@ async function commitFilteringMode() {
         modeSlider.dataset.levelBefore = modeSlider.dataset.level;
         mx0 = ev.pageX;
         const buttonRect = modeButton.getBoundingClientRect();
-        l0 = buttonRect.left + buttonRect.width / 2;
         const sliderRect = modeSlider.getBoundingClientRect();
-        lMax = sliderRect.width - buttonRect.width ;
+        l0 = buttonRect.left - sliderRect.left + buttonRect.width / 2;
+        lMax = sliderRect.width - buttonRect.width;
         dom.cl.add(modeSlider, 'moving');
         self.addEventListener('mousemove', moveAsync, { capture: true });
         self.addEventListener('mouseup', stop, { capture: true });
+        self.addEventListener('blur', stop);
         ev.stopPropagation();
         ev.preventDefault();
     };
@@ -198,7 +200,7 @@ if ( dom.cl.has(dom.html, 'mobile') === false ) {
         ev => {
             const span = ev.target;
             const level = parseInt(span.dataset.level, 10);
-            dom.text('#filteringModeText > span:nth-of-type(2)',
+            dom.text('#filteringModeText .modeValue > span:nth-of-type(2)',
                 i18n$(`filteringMode${level}Name`)
             );
         }
@@ -208,7 +210,7 @@ if ( dom.cl.has(dom.html, 'mobile') === false ) {
         'mouseleave',
         '.filteringModeSlider span[data-level]',
         ( ) => {
-            dom.text('#filteringModeText > span:nth-of-type(2)', '');
+            dom.text('#filteringModeText .modeValue > span:nth-of-type(2)', '');
         }
     );
 }
@@ -329,7 +331,20 @@ async function init() {
 
     setFilteringMode(popupPanelData.level);
 
-    dom.text('#hostname', punycode.toUnicode(tabURL.hostname));
+    {
+        const hn = punycode.toUnicode(tabURL.hostname);
+        const parts = hn.split('.');
+        const [ elemSub, elemDom ] = qs$('#hostname').children;
+        if ( elemSub && elemDom && parts.length > 2 ) {
+            dom.text(elemSub, `${parts.slice(0, -2).join('.')}.`);
+            dom.text(elemDom, parts.slice(-2).join('.'));
+        } else if ( elemSub && elemDom ) {
+            dom.text(elemSub, '');
+            dom.text(elemDom, hn);
+        } else {
+            dom.text('#hostname', hn);
+        }
+    }
 
     dom.cl.toggle('#gotoMatchedRules', 'enabled',
         popupPanelData.isSideloaded === true &&

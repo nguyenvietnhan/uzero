@@ -41,7 +41,9 @@ dom.attr('a', 'target', '_blank');
 
 dom.on('#dashboard-nav', 'click', '.tabButton', ev => {
     const { pane } = ev.target.dataset;
+    if ( pane === undefined || dom.body.dataset.pane === pane ) { return; }
     dom.body.dataset.pane = pane;
+    self.scrollTo({ top: 0, behavior: 'instant' });
     if ( pane === 'settings' ) {
         localRemove('dashboard.activePane');
     } else {
@@ -49,7 +51,7 @@ dom.on('#dashboard-nav', 'click', '.tabButton', ev => {
     }
 });
 
-localRead('dashboard.activePane').then(pane => {
+export const paneReady = localRead('dashboard.activePane').then(pane => {
     if ( typeof pane !== 'string' ) { return; }
     dom.body.dataset.pane = pane;
 });

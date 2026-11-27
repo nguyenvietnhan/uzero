@@ -1,12 +1,36 @@
+/* uZero MV2 — Settings Pane Card Layout */
 body {
-    margin-bottom: 6rem;
-    }
+    box-sizing: border-box;
+    margin: 0 auto;
+    max-width: 840px;
+    padding: 20px 24px 56px;
+}
+body > hr {
+    display: none;
+}
+.fieldset {
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    margin: 0 0 14px;
+    padding: 16px 20px;
+}
+.fieldset-header {
+    border-bottom: 1px solid var(--border-1);
+    color: var(--ink-1);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+}
 
 .synopsis {
-    color: var(--ink-0);
+    color: var(--ink-3);
     font-size: var(--font-size-smaller);
-    opacity: var(--medium-em);
-    }
+    line-height: 1.45;
+}
 
 /* surface/ink */
 #themeMood {
@@ -15,17 +39,17 @@ body {
     display: inline-flex;
     justify-content: stretch;
     user-select: none;
-    }
+}
 #themeMood > span {
-    border: 1px solid var(--ink-1);
-    color: var(--ink-1);
-    display: inline-flex;
     background-color: var(--surface-1);
+    border: 1px solid var(--border-2);
+    border-radius: 4px;
+    color: var(--ink-1);
     display: inline-block;
     padding: 0 0.5em;
     text-align: center;
     user-select: none;
-    }
+}
 
 /* primary color */
 #themePrimary {
@@ -34,41 +58,43 @@ body {
     display: inline-flex;
     justify-content: stretch;
     position: relative;
-    }
+}
 #themePrimary > span {
     background-color: rgb(var(--primary-50));
     display: inline-flex;
     width: 2em;
-    }
+}
 
 [href="advanced-settings.html"] {
     display: none;
-    }
+}
 body.advancedUser [href="advanced-settings.html"] {
     display: inline-flex;
-    }
+}
 
 #localData > div {
-    margin-bottom: var(--default-gap-small);
-    }
+    margin-bottom: 12px;
+}
 #localData > div:last-of-type {
-    align-items: flex-start;
     display: flex;
-    flex-direction: column;
-    }
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 0;
+}
 #localData > div:last-of-type > button {
-    margin-bottom: var(--default-gap-small);
-    min-width: 280px;
-    }
+    margin-bottom: 0;
+    min-width: unset;
+}
 
 /* Mobile devices */
-
+:root.mobile body {
+    padding: 14px 14px 40px;
+}
 :root.mobile #localData {
     max-width: 100vw;
-    }
+}
 :root.mobile #localData > div:last-of-type {
     align-items: stretch;
-    }
-:root.mobile #localData > div:last-of-type > button {
-    min-width: unset;
-    }
+    flex-direction: column;
+}

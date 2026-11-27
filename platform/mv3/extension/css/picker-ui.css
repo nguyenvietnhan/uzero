@@ -8,12 +8,15 @@
 }
 
 :root aside {
-    background-color: var(--surface-1);
+    background-color: var(--surface-0);
     border: 1px solid var(--border-2);
-    max-width: min(32rem, 100vw - 4px);
-    min-width: min(24rem, 100vw - 4px);
-    row-gap: 1em;
-    width: min(32rem, 100vw - 4px);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
+    max-width: min(32rem, 100vw - 8px);
+    min-width: min(24rem, 100vw - 8px);
+    padding: 4px;
+    row-gap: 10px;
+    width: min(32rem, 100vw - 8px);
 }
 
 #ubol-picker aside > section:last-of-type {

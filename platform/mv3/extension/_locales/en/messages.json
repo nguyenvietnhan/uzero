@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "uBlock Origin Lite",
+    "message": "uZero MV3",
     "description": "extension name."
   },
   "extShortDesc": {
-    "message": "An efficient content blocker. Blocks ads, trackers, miners, and more immediately upon installation.",
+    "message": "Precision MV3 content blocker built on uBlock Origin Lite.",
     "description": "this will be in the Chrome web store: must be 132 characters or less"
   },
   "perRulesetStats": {
@@ -12,7 +12,7 @@
     "description": "Appears aside each filter list in the _3rd-party filters_ pane"
   },
   "dashboardName": {
-    "message": "uBO Lite — Dashboard",
+    "message": "uZero MV3 — Dashboard",
     "description": "English: uBO Lite — Dashboard"
   },
   "settingsPageName": {
@@ -231,17 +231,33 @@
     "message": "no filtering",
     "description": "Name of blocking mode 0"
   },
+  "filteringMode0Short": {
+    "message": "Off",
+    "description": "Short segmented label for mode 0"
+  },
   "filteringMode1Name": {
     "message": "basic",
     "description": "Name of blocking mode 1"
+  },
+  "filteringMode1Short": {
+    "message": "Basic",
+    "description": "Short segmented label for mode 1"
   },
   "filteringMode2Name": {
     "message": "optimal",
     "description": "Name of blocking mode 2"
   },
+  "filteringMode2Short": {
+    "message": "Optimal",
+    "description": "Short segmented label for mode 2"
+  },
   "filteringMode3Name": {
     "message": "complete",
     "description": "Name of blocking mode 3"
+  },
+  "filteringMode3Short": {
+    "message": "Max",
+    "description": "Short segmented label for mode 3"
   },
   "basicFilteringModeDescription": {
     "message": "Basic network filtering from selected filter lists.\n\nDoes not require permission to read and modify data on websites.",

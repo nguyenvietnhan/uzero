@@ -1,65 +1,142 @@
+/* uZero MV3 — Glitch-Free VeloShot-Harmonized Dashboard Navigation & Panes */
 header {
-    background-color: var(--surface-1);
+    background-color: var(--surface-0);
+    border-bottom: 1px solid var(--border-1);
     position: sticky;
     top: 0;
+    width: 100%;
     z-index: 100;
-    }
-nav {
-    border: 0;
-    border-bottom: 1px solid var(--border-1);
+}
+
+nav#dashboard-nav {
+    align-items: center;
+    box-sizing: border-box;
     display: flex;
     flex-shrink: 0;
-    flex-wrap: wrap;
-    overflow-x: hidden;
-    padding: 0;
-    }
+    flex-wrap: nowrap;
+    gap: 2px;
+    height: 52px;
+    margin: 0 auto;
+    max-width: 840px;
+    overflow-x: auto;
+    padding: 0 24px;
+    scrollbar-width: none;
+    width: 100%;
+}
+nav#dashboard-nav::-webkit-scrollbar {
+    display: none;
+}
+
+nav#dashboard-nav .logo {
+    flex-shrink: 0;
+    margin-inline-end: 10px;
+    padding: 0 12px 0 0;
+    position: relative;
+}
+nav#dashboard-nav .logo::after {
+    background-color: var(--border-1);
+    content: "";
+    height: 18px;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+}
+
+/* Zero-shift tabs: fixed font-weight prevents horizontal reflow on click */
 nav > .tabButton {
     background-color: transparent;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
     color: var(--dashboard-tab-ink);
-        fill: var(--dashboard-tab-ink);
+    flex-shrink: 0;
     font-family: var(--font-family);
-    font-size: var(--font-size);
-    padding: 0.7em 1.4em calc(0.7em - 3px);
+    font-size: 13px;
+    font-weight: 500;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 11px;
     text-decoration: none;
+    transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
     white-space: nowrap;
-    }
+}
 nav > .tabButton:focus {
     outline: 0;
-    }
+}
+nav > .tabButton:focus-visible {
+    outline: 2px solid var(--accent-surface-1);
+    outline-offset: 1px;
+}
 nav > .tabButton:hover {
-    background-color: var(--dashboard-tab-hover-surface);
-    border-bottom-color: var(--dashboard-tab-hover-border);
-    }
+    background-color: var(--surface-3);
+    border-color: transparent;
+    color: var(--ink-1);
+}
 
 body[data-pane="settings"] #dashboard-nav .tabButton[data-pane="settings"],
 body[data-pane="rulesets"] #dashboard-nav .tabButton[data-pane="rulesets"],
 body[data-pane="filters"] #dashboard-nav .tabButton[data-pane="filters"],
 body[data-pane="develop"] #dashboard-nav .tabButton[data-pane="develop"],
 body[data-pane="about"] #dashboard-nav .tabButton[data-pane="about"] {
-    background-color: var(--dashboard-tab-active-surface);
-    border-bottom: 3px solid var(--dashboard-tab-active-ink);
+    background-color: var(--surface-3);
+    border-color: var(--border-1);
     color: var(--dashboard-tab-active-ink);
-        fill: var(--dashboard-tab-active-ink);
-    }
+    font-weight: 500;
+}
+
 body:not([data-develop="true"]) #dashboard-nav .tabButton[data-pane="develop"] {
     display: none;
-    }
+}
+
+/* Sticky rulesets sub-toolbar aligned seamlessly to the 840px content grid */
+body [data-pane-related] {
+    align-items: center;
+    background-color: var(--surface-2);
+    border-top: 1px solid var(--border-1);
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 8px max(24px, calc((100% - 840px) / 2 + 24px));
+    width: 100%;
+}
+body [data-pane-related] > p {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+    margin: 0;
+}
+body [data-pane-related] > p:first-of-type {
+    color: var(--ink-3);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+}
+body [data-pane-related] > p:last-of-type {
+    flex: 0 1 260px;
+    margin-inline-start: auto;
+}
+body [data-pane-related] #findInLists {
+    font-size: 12.5px;
+    min-height: 30px;
+    padding: 4px 10px;
+    width: 100%;
+}
 body:not([data-pane="rulesets"]) header [data-pane-related="rulesets"] {
     display: none;
-    }
+}
 
+/* Centered content stage */
 body > section {
     box-sizing: border-box;
     display: none;
-    padding: 0 var(--default-gap-xxsmall);
-    padding-bottom: 2rem;
-    }
-body [data-pane-related] {
-    padding: 0 var(--default-gap-xxsmall);
-    }
+    margin: 0 auto;
+    max-width: 840px;
+    padding: 20px 24px 56px;
+    width: 100%;
+}
 
 body[data-pane="settings"]:not(.busy) > section[data-pane="settings"],
 body[data-pane="rulesets"]:not(.busy) > section[data-pane="rulesets"],
@@ -68,19 +145,15 @@ body[data-pane="develop"]:not(.busy) > section[data-pane="develop"],
 body[data-pane="about"]:not(.busy) > section[data-pane="about"],
 body.busy[data-pane] > section[data-pane="busy"] {
     display: block;
-    }
+}
 
-/* high dpi devices */
-:root.hidpi .tabButton {
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    }
-
-/* touch-screen devices */
-:root.mobile nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    }
-:root.mobile nav .logo {
+/* Touch-screen devices */
+:root.mobile nav#dashboard-nav {
+    padding: 0 12px;
+}
+:root.mobile nav#dashboard-nav .logo {
     display: none;
-    }
+}
+:root.mobile body > section {
+    padding: 16px 14px 40px;
+}

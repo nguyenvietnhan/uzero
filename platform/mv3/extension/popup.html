@@ -16,42 +16,57 @@
 <body class="loading busy">
 
 <main>
-    <div id="hostname"><span></span>&shy;<span></span></div>
-    <!-- -------- -->
-    <div class="filteringModeSlider needData">
-        <div class="filteringModeButton"><div></div></div>
-        <span data-level="0" aria-label="filteringMode0Name"></span>
-        <span data-level="1" aria-label="filteringMode1Name"></span>
-        <span data-level="2" aria-label="filteringMode2Name"></span>
-        <span data-level="3" aria-label="filteringMode3Name"></span>
+    <!-- Zone 1: VeloShot-identical Header (brand left, action icon buttons right) -->
+    <header id="uzeroHeader">
+        <div class="uzeroBrand">
+            <img src="img/ublock.svg" alt="" width="18" height="18" aria-hidden="true">
+            <h1>uZero</h1>
+        </div>
+        <div class="uzeroHeaderActions globalTools">
+            <span id="gotoMatchedRules" class="fa-icon tool" role="button" tabindex="0" title="Show matched rules">list-alt</span>
+            <span id="gotoDashboard" class="fa-icon tool enabled" role="button" tabindex="0" data-i18n-title="popupTipDashboard">cogs</span>
+        </div>
+    </header>
+
+    <!-- Current site context strip -->
+    <div id="siteBar">
+        <div id="hostname"><span></span>&shy;<span></span></div>
     </div>
-    <!-- -------- -->
-    <div id="filteringModeText" class="needData"><label data-i18n="popupFilteringModeLabel">_</label><br><span>_</span><span></span></div>
-    <!-- -------- -->
-    <div class="toolMenu localTools needHTTP">
-        <label data-i18n="popupLocalToolsLabel"></label>
-        <span id="gotoZapper" class="tool enabled" tabindex="0">
+
+    <!-- Zone 2: Flat Action Menu List (matching VeloShot Popup.tsx) -->
+    <div class="toolMenu localTools needHTTP" role="group">
+        <span id="gotoZapper" class="tool enabled" role="button" tabindex="0">
             <span class="fa-icon">bolt</span>
             <span data-i18n="zapperTipEnter">_</span>
         </span>
-        <span id="gotoPicker" class="tool enabled" tabindex="0">
+        <span id="gotoPicker" class="tool enabled" role="button" tabindex="0">
             <span class="fa-icon">eye-slash</span>
             <span data-i18n="pickerTipEnter">_</span>
         </span>
-        <span id="gotoUnpicker" class="tool" tabindex="0">
+        <span id="gotoUnpicker" class="tool" role="button" tabindex="0">
             <span class="fa-icon">eye-open</span>
             <span data-i18n="unpickerTipEnter">_</span>
         </span>
-        <span id="gotoReport" class="tool enabled" tabindex="0">
+        <span id="gotoReport" class="tool enabled" role="button" tabindex="0">
             <span class="fa-icon">comment-alt</span>
             <span data-i18n="popupTipReport">_</span>
         </span>
     </div>
-    <!-- -------- -->
-    <div class="toolRibbon globalTools">
-        <span id="gotoMatchedRules" class="fa-icon tool" tabindex="0" title="Show matched rules">list-alt<span class="caption">Show matched rules</span></span>
-        <span id="gotoDashboard" class="fa-icon tool enabled" tabindex="0" data-i18n-title="popupTipDashboard">cogs<span class="caption" data-i18n="popupTipDashboard"></span></span>
-    </div>
+
+    <!-- Zone 3: Flat Zinc-50 Footer with Segmented Control (matching VeloShot Popup.tsx) -->
+    <footer id="filteringModeFooter" class="needData">
+        <div id="filteringModeText">
+            <label data-i18n="popupFilteringModeLabel">_</label>
+            <div class="modeValue"><span>_</span><span></span></div>
+        </div>
+        <div class="filteringModeSlider needData" role="radiogroup">
+            <div class="filteringModeButton"><div></div></div>
+            <span data-level="0" data-i18n="filteringMode0Short" aria-label="filteringMode0Name">_</span>
+            <span data-level="1" data-i18n="filteringMode1Short" aria-label="filteringMode1Name">_</span>
+            <span data-level="2" data-i18n="filteringMode2Short" aria-label="filteringMode2Name">_</span>
+            <span data-level="3" data-i18n="filteringMode3Short" aria-label="filteringMode3Name">_</span>
+        </div>
+    </footer>
 </main>
 <aside>
     <span class="fa-icon">spinner</span>

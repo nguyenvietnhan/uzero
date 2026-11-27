@@ -1,112 +1,152 @@
+/* uZero MV3 — VeloShot-exact Segmented Control (bg-zinc-200/80 p-0.5 rounded-md) */
 :root {
-    --filtering-mode-button-size: 60px; /* should be multiple of 4 */
-    --filtering-mode-slider-width: calc(4 * var(--filtering-mode-button-size) + 3px);
-    --filtering-mode-slider-background: var(--surface-3);
-    }
+    --filtering-mode-button-size: 68px;
+    --filtering-mode-slider-width: 276px;
+    --filtering-mode-slider-background: var(--segmented-track);
+}
 
 .filteringModeSlider {
-    align-items: center;
-    container-type: size;
-    display: flex;
-    height: var(--filtering-mode-button-size);
-    justify-content: center;
+    align-items: stretch;
+    background-color: var(--segmented-track);
+    border-radius: 6px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 28px;
+    padding: 2px;
     position: relative;
     width: var(--filtering-mode-slider-width);
-    }
+}
 
+/* Sliding active white pill (matching VeloShot bg-white text-zinc-900 shadow-2xs rounded-[4px]) */
 .filteringModeButton {
-    background-color: var(--surface-1);
-    border-radius: 20%;
-    height: var(--filtering-mode-button-size);
+    background-color: var(--surface-0);
+    border-radius: 4px;
+    bottom: 2px;
+    box-shadow: var(--segmented-pill-shadow);
+    cursor: grab;
     position: absolute;
-    width: var(--filtering-mode-button-size);
-    z-index: 10;
-    }
-
+    top: 2px;
+    transition: left 140ms ease, right 140ms ease;
+    width: calc(25% - 1px);
+    z-index: 1;
+}
+.filteringModeSlider.moving .filteringModeButton {
+    cursor: grabbing;
+    transition: none;
+}
 .filteringModeButton > div {
-    background-color: var(--accent-surface-1);
-    border: 4px solid var(--accent-surface-1);
+    background-color: transparent;
     border-radius: inherit;
-    box-sizing: border-box;
     height: 100%;
     width: 100%;
-    }
+}
 
-.filteringModeSlider.moving .filteringModeButton > div,
-.filteringModeButton > div:hover {
-    filter: brightness(0.9);
-    }
-
-.filteringModeSlider[data-level="0"] .filteringModeButton > div {
-    background-color: var(--filtering-mode-slider-background);
-    border-color: var(--filtering-mode-slider-background);
-    }
-
+/* 4 clickable segmented labels sitting on top of the sliding white pill */
 .filteringModeSlider span[data-level] {
-    background-color: var(--accent-surface-1);
+    align-items: center;
+    background-color: transparent;
+    border-radius: 4px;
+    color: var(--ink-3);
+    cursor: pointer;
     display: inline-flex;
-    flex-shrink: 0;
-    height: 30%;
-    margin-left: 1px;
-    width: var(--filtering-mode-button-size);
-    }
-.filteringModeSlider span[data-level]:first-of-type {
-    margin-left: 0;
-    }
-
+    font-size: 11.5px;
+    font-weight: 500;
+    justify-content: center;
+    line-height: 1;
+    overflow: hidden;
+    padding: 0 2px;
+    position: relative;
+    text-overflow: ellipsis;
+    transition: color 120ms ease;
+    white-space: nowrap;
+    z-index: 2;
+}
+.filteringModeSlider span[data-level]:hover {
+    color: var(--ink-1);
+}
 .filteringModeSlider.moving span[data-level] {
     pointer-events: none;
-    }
+}
 
+/* Active segment text turns crisp zinc-900 (light) / zinc-50 (dark) and lets user drag the pill underneath */
+.filteringModeSlider[data-level="0"] span[data-level="0"],
+.filteringModeSlider[data-level="1"] span[data-level="1"],
+.filteringModeSlider[data-level="2"] span[data-level="2"],
+.filteringModeSlider[data-level="3"] span[data-level="3"] {
+    color: var(--ink-1);
+    font-weight: 600;
+    pointer-events: none;
+}
+
+/* Pill positions (LTR) */
 .filteringModeSlider[data-level="0"] .filteringModeButton {
-    left: 0;
-    }
+    left: 2px;
+}
 .filteringModeSlider[data-level="1"] .filteringModeButton {
-    left: calc(var(--filtering-mode-button-size) + 1px);
-    }
+    left: calc(25% + 0.5px);
+}
 .filteringModeSlider[data-level="2"] .filteringModeButton {
-    left: calc(var(--filtering-mode-button-size) * 2 + 2px);
-    }
+    left: calc(50% + 0.5px);
+}
 .filteringModeSlider[data-level="3"] .filteringModeButton {
-    left: calc(var(--filtering-mode-button-size) * 3 + 3px);
-    }
+    left: calc(75% - 1px);
+}
 
-[dir="rtl"] .filteringModeSlider span[data-level] {
-    margin-left: 0;
-    margin-right: 1px;
-    }
-[dir="rtl"] .filteringModeSlider span[data-level]:first-of-type {
-    margin-right: 0;
-    }
+/* Pill positions (RTL) */
 [dir="rtl"] .filteringModeSlider[data-level="0"] .filteringModeButton {
-    right: 0;
-    }
+    left: auto;
+    right: 2px;
+}
 [dir="rtl"] .filteringModeSlider[data-level="1"] .filteringModeButton {
-    right: calc(var(--filtering-mode-button-size) + 1px);
-    }
+    left: auto;
+    right: calc(25% + 0.5px);
+}
 [dir="rtl"] .filteringModeSlider[data-level="2"] .filteringModeButton {
-    right: calc(var(--filtering-mode-button-size) * 2 + 2px);
-    }
+    left: auto;
+    right: calc(50% + 0.5px);
+}
 [dir="rtl"] .filteringModeSlider[data-level="3"] .filteringModeButton {
-    right: calc(var(--filtering-mode-button-size) * 3 + 3px);
-    }
+    left: auto;
+    right: calc(75% - 1px);
+}
 
-
-.filteringModeSlider[data-level="0"] span[data-level] {
-    background-color: var(--filtering-mode-slider-background);
-    border-color: var(--filtering-mode-slider-background);
-    }
-
-.filteringModeSlider[data-level="1"] span[data-level]:nth-of-type(1) ~ span[data-level] {
-    background-color: var(--filtering-mode-slider-background);
-    border-color: var(--filtering-mode-slider-background);
-    }
-
-.filteringModeSlider[data-level="2"] span[data-level]:nth-of-type(2) ~ span[data-level] {
-    background-color: var(--filtering-mode-slider-background);
-    border-color: var(--filtering-mode-slider-background);
-    }
-
-.filteringModeSlider[data-level]:not(.moving) span[data-level]:hover {
-    filter: brightness(0.9);
-    }
+/* Clean 3-segment strength bar when rendered inside Dashboard .filteringModeCard */
+.filteringModeCard .filteringModeSlider {
+    background-color: transparent;
+    border-radius: 0;
+    gap: 5px;
+    grid-template-columns: repeat(3, 1fr);
+    height: 6px;
+    padding: 0;
+    width: 100%;
+}
+.filteringModeCard .filteringModeButton {
+    display: none;
+}
+.filteringModeCard .filteringModeSlider span[data-level="0"] {
+    display: none;
+}
+.filteringModeCard .filteringModeSlider span[data-level] {
+    background-color: var(--border-1);
+    border-radius: 999px;
+    height: 6px;
+    padding: 0;
+    pointer-events: none;
+}
+.filteringModeCard .filteringModeSlider[data-level="1"] span[data-level="1"],
+.filteringModeCard .filteringModeSlider[data-level="2"] span[data-level="1"],
+.filteringModeCard .filteringModeSlider[data-level="2"] span[data-level="2"],
+.filteringModeCard .filteringModeSlider[data-level="3"] span[data-level="1"],
+.filteringModeCard .filteringModeSlider[data-level="3"] span[data-level="2"],
+.filteringModeCard .filteringModeSlider[data-level="3"] span[data-level="3"] {
+    background-color: var(--ink-3);
+}
+.filteringModeCard:has(.radio > [type="radio"]:checked) .filteringModeSlider[data-level="1"] span[data-level="1"],
+.filteringModeCard:has(.radio > [type="radio"]:checked) .filteringModeSlider[data-level="2"] span[data-level="1"],
+.filteringModeCard:has(.radio > [type="radio"]:checked) .filteringModeSlider[data-level="2"] span[data-level="2"],
+.filteringModeCard:has(.radio > [type="radio"]:checked) .filteringModeSlider[data-level="3"] span[data-level="1"],
+.filteringModeCard:has(.radio > [type="radio"]:checked) .filteringModeSlider[data-level="3"] span[data-level="2"],
+.filteringModeCard:has(.radio > [type="radio"]:checked) .filteringModeSlider[data-level="3"] span[data-level="3"] {
+    background-color: var(--accent-surface-1);
+}

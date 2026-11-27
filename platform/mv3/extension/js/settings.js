@@ -21,7 +21,7 @@
 
 import { browser, i18n, sendMessage } from './ext.js';
 import { dom, qs$ } from './dom.js';
-import { hashFromIterable } from './dashboard.js';
+import { hashFromIterable, paneReady } from './dashboard.js';
 import { renderFilterLists } from './filter-lists.js';
 
 /******************************************************************************/
@@ -326,12 +326,13 @@ listen.onmessage = ev => {
 
 self.cachedRulesetData = {};
 
-sendMessage({
-    what: 'getOptionsPageData',
-}).then(data => {
+Promise.all([
+    sendMessage({ what: 'getOptionsPageData' }),
+    paneReady,
+]).then(([ data ]) => {
     if ( !data ) { return; }
     self.cachedRulesetData = data;
-    const supports = []
+    const supports = [];
     if ( data.supportsUserScripts ) {
         supports.push('user-scripts');
     }

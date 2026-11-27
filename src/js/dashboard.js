@@ -67,19 +67,30 @@ function discardUnsavedData(synchronous = false) {
 }
 
 function loadDashboardPanel(pane, first) {
-    const tabButton = qs$(`[data-pane="${pane}"]`);
+    const tabButton = qs$(`[data-pane="${CSS.escape(pane)}"]`) ||
+        (first ? qs$('[data-pane="settings.html"]') : null);
     if ( tabButton === null || dom.cl.has(tabButton, 'selected') ) { return; }
+    pane = dom.attr(tabButton, 'data-pane');
     const loadPane = ( ) => {
         self.location.replace(`#${pane}`);
         dom.cl.remove('.tabButton.selected', 'selected');
         dom.cl.add(tabButton, 'selected');
-        tabButton.scrollIntoView();
+        tabButton.scrollIntoView({ inline: 'nearest', block: 'nearest' });
         const iframe = qs$('#iframe');
+        dom.cl.add(iframe, 'paneSwitching');
+        const revealPane = ( ) => {
+            dom.cl.remove(iframe, 'paneSwitching');
+        };
+        const safetyTimer = self.setTimeout(revealPane, 250);
+        iframe.addEventListener('load', ( ) => {
+            self.clearTimeout(safetyTimer);
+            if ( pane !== 'no-dashboard.html' ) {
+                qs$('.wikilink').href = iframe.contentWindow.wikilink || '';
+            }
+            self.requestAnimationFrame(revealPane);
+        }, { once: true });
         iframe.contentWindow.location.replace(pane);
         if ( pane !== 'no-dashboard.html' ) {
-            iframe.addEventListener('load', ( ) => {
-                qs$('.wikilink').href = iframe.contentWindow.wikilink || '';
-            }, { once: true });
             vAPI.localStorage.setItem('dashboardLastVisitedPane', pane);
         }
     };
@@ -151,10 +162,10 @@ if ( self.location.hash.slice(1) === 'no-dashboard.html' ) {
         dom.on('.tabButton', 'click', onTabClickHandler);
 
         // https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event
-        dom.on(self, 'beforeunload', ( ) => {
+        dom.on(self, 'beforeunload', ev => {
             if ( discardUnsavedData(true) ) { return; }
-            event.preventDefault();
-            event.returnValue = '';
+            ev.preventDefault();
+            ev.returnValue = '';
         });
 
         // https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event
