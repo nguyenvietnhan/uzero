@@ -39,12 +39,15 @@ import {
     updateImportedListData,
 } from './imported-lists.js';
 
+import { ubolErr, ubolLog } from './debug.js';
+
 import { dnr } from './ext-compat.js';
 import { getFilteringModeDetails } from './mode-manager.js';
 import { getSandboxFilters } from './filter-manager.js';
 import { matchesFromHostnames } from './utils.js';
 import { supportsOffscreenDocument } from './ext-offscreen.js';
-import { ubolLog } from './debug.js';
+
+const UBOL_ORIGIN = new URL(runtime.getURL('/')).origin.toLowerCase();
 
 /******************************************************************************/
 
@@ -55,6 +58,10 @@ async function parseRawFilters() {
     } = Promise.withResolvers();
     const handler = (request, sender, callback) => {
         if ( typeof request !== 'object' ) { return; }
+        const isTrustedOrigin = sender?.origin !== undefined
+            ? sender.origin.toLowerCase() === UBOL_ORIGIN
+            : sender?.url?.startsWith(`${UBOL_ORIGIN}/`) === true;
+        if ( isTrustedOrigin !== true ) { return; }
         switch ( request?.what ) {
         case 'compileFilters:getResourceTypes':
             callback(Object.values(dnr.ResourceType));
@@ -95,13 +102,18 @@ async function parseRawFilters() {
         promise: timeoutPromise,
         resolve: timeoutResolve,
     } = Promise.withResolvers();
-    self.setTimeout(timeoutResolve, 60000);
-    const [ result ] = await Promise.all([
-        Promise.race([ offscreenPromise, timeoutPromise ]),
-        createOffscreenDocument('/js/offscreen/compile-filters.html'),
-    ]);
-    runtime.onMessage.removeListener(handler);
-    await closeOffscreenDocument();
+    const timer = self.setTimeout(timeoutResolve, 60000);
+    let result;
+    try {
+        [ result ] = await Promise.all([
+            Promise.race([ offscreenPromise, timeoutPromise ]),
+            createOffscreenDocument('/js/offscreen/compile-filters.html'),
+        ]);
+    } finally {
+        self.clearTimeout(timer);
+        runtime.onMessage.removeListener(handler);
+        await closeOffscreenDocument().catch(( ) => { });
+    }
     return result;
 }
 
@@ -253,7 +265,12 @@ async function update() {
     let result;
     if ( hasUserFilters || hasImportedLists ) {
         result = await parseRawFilters();
-        if ( Boolean(result) === false ) { return; }
+        if ( Boolean(result) === false || result.error ) {
+            if ( result?.error ) {
+                ubolErr(`compileFilters failed: ${result.error}`);
+            }
+            return;
+        }
     }
 
     await Promise.all([
@@ -269,7 +286,7 @@ async function update() {
 
 export async function updateCompiledFilters() {
     if ( supportsOffscreenDocument !== true ) { return false; }
-    pendingRegister = pendingRegister.then(( ) => update());
+    pendingRegister = pendingRegister.catch(( ) => { }).then(( ) => update());
     return pendingRegister;
 }
 
@@ -280,7 +297,7 @@ export async function updateCompiledFilters() {
 
 export async function registerUserScripts() {
     if ( supportsOffscreenDocument !== true ) { return false; }
-    pendingRegister = pendingRegister.then(( ) => register());
+    pendingRegister = pendingRegister.catch(( ) => { }).then(( ) => register());
     return pendingRegister;
 }
 

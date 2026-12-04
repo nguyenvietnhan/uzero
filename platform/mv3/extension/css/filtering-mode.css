@@ -20,7 +20,7 @@
 
 /* Sliding active white pill (matching VeloShot bg-white text-zinc-900 shadow-2xs rounded-[4px]) */
 .filteringModeButton {
-    background-color: var(--surface-0);
+    background-color: var(--segmented-pill-surface);
     border-radius: 4px;
     bottom: 2px;
     box-shadow: var(--segmented-pill-shadow);

@@ -4,10 +4,10 @@
  * Works natively on Windows (PowerShell / cmd via Git Bash), macOS, and Linux.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -39,10 +39,11 @@ function findBash() {
     );
 }
 
-function runBash(scriptRelPath, args = []) {
+function runBash(scriptRelPath, args = [], extraEnv = {}) {
     const bash = findBash();
     const result = spawnSync(bash, [ scriptRelPath, ...args ], {
         cwd: ROOT_DIR,
+        env: { ...process.env, ...extraEnv },
         stdio: 'inherit',
     });
     if ( result.error ) {
@@ -75,8 +76,8 @@ function getDirStats(dirPath) {
     return { files, bytes };
 }
 
-function printMv3Summary() {
-    const outDir = path.join(ROOT_DIR, 'dist', 'build', 'uBOLite.chromium');
+function printMv3Summary(platform = 'chromium') {
+    const outDir = path.join(ROOT_DIR, 'dist', 'build', `uBOLite.${platform}`);
     const manifest = JSON.parse(readFileSync(path.join(outDir, 'manifest.json'), 'utf8'));
     const enabled = (manifest.declarative_net_request?.rule_resources || [])
         .filter(r => r.enabled)
@@ -115,13 +116,26 @@ function refreshMv3() {
     }
 }
 
+function buildFirefox() {
+    const uAssetsMain = path.join(ROOT_DIR, 'dist', 'build', 'uAssets', 'main');
+    const uAssetsProd = path.join(ROOT_DIR, 'dist', 'build', 'uAssets', 'prod');
+    if ( existsSync(uAssetsMain) === false || existsSync(uAssetsProd) === false ) {
+        console.log('[uZero Firefox] Pulling upstream uAssets mirrors...');
+        rmSync(path.join(ROOT_DIR, 'dist', 'build', 'uAssets'), { recursive: true, force: true });
+        runBash('tools/pull-assets.sh');
+    }
+    runBash('tools/make-firefox.sh');
+}
+
 function refreshFirefox() {
     const uAssetsMain = path.join(ROOT_DIR, 'dist', 'build', 'uAssets', 'main');
     const uAssetsProd = path.join(ROOT_DIR, 'dist', 'build', 'uAssets', 'prod');
     if ( existsSync(uAssetsMain) && existsSync(uAssetsProd) ) {
         console.log('[uZero Firefox] Updating local uAssets mirrors...');
-        execFileSync('git', [ '-C', uAssetsMain, 'pull', '--ff-only' ], { stdio: 'inherit' });
-        execFileSync('git', [ '-C', uAssetsProd, 'pull', '--ff-only' ], { stdio: 'inherit' });
+        execFileSync('git', [ '-C', uAssetsMain, 'fetch', '--depth', '1', 'origin' ], { stdio: 'inherit' });
+        execFileSync('git', [ '-C', uAssetsMain, 'reset', '--hard', 'FETCH_HEAD' ], { stdio: 'inherit' });
+        execFileSync('git', [ '-C', uAssetsProd, 'fetch', '--depth', '1', 'origin' ], { stdio: 'inherit' });
+        execFileSync('git', [ '-C', uAssetsProd, 'reset', '--hard', 'FETCH_HEAD' ], { stdio: 'inherit' });
     } else {
         rmSync(path.join(ROOT_DIR, 'dist', 'build', 'uAssets'), { recursive: true, force: true });
         runBash('tools/pull-assets.sh');
@@ -134,13 +148,21 @@ try {
     switch ( cmd ) {
     case 'build:mv3':
         runBash('tools/make-mv3.sh', [ 'chromium' ]);
-        printMv3Summary();
+        printMv3Summary('chromium');
+        break;
+    case 'build:mv3:release':
+        runBash('tools/make-mv3.sh', [ 'chromium' ], { RELEASE: '1' });
+        printMv3Summary('chromium');
+        break;
+    case 'build:edge':
+        runBash('tools/make-mv3.sh', [ 'edge' ], process.argv[3] === '--release' ? { RELEASE: '1' } : {});
+        printMv3Summary('edge');
         break;
     case 'refresh:mv3':
         refreshMv3();
         break;
     case 'build:firefox':
-        runBash('tools/make-firefox.sh');
+        buildFirefox();
         break;
     case 'refresh:firefox':
         refreshFirefox();
@@ -150,7 +172,7 @@ try {
         break;
     default:
         console.error(`Unknown uZero CLI command: ${cmd || '(none)'}`);
-        console.error('Available commands: build:mv3 | refresh:mv3 | build:firefox | refresh:firefox | build:dig');
+        console.error('Available commands: build:mv3 | build:mv3:release | build:edge | refresh:mv3 | build:firefox | refresh:firefox | build:dig');
         process.exit(1);
     }
 } catch (err) {

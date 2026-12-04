@@ -1,34 +1,29 @@
-# How to build MV3 uBO Lite
+# uZero MV3
 
-Instructions for reviewers.
+**uZero MV3** is a streamlined Manifest V3 content blocker forked from [uBlock Origin Lite](https://github.com/gorhill/uBlock), with Vietnamese filter list presets (`vie-1` / ABPVN), overlay blocking (`annoyances-overlays`), DNR strict-block coalescing, and a minimalist Zinc UI.
 
-The following assumes a linux environment.
+## Build from source
 
-1. Open Bash console
-2. `git clone  https://github.com/gorhill/uBlock.git`
-3. `cd uBlock`
-4. `git submodule init`
-5. `git submodule update`
-9. `make mv3-[platform]`, where `[platform]` is either `chromium`, `edge`, `firefox`, or `safari`
-10. This will fully build uBO Lite, and during the process filter lists will be downloaded from their respective remote servers
+Requires **Node.js `>= 22`** and **Git** (on Windows, Git Bash from Git for Windows is detected automatically).
 
-Upon completion of the script, the resulting extension package will become present in:
+```bash
+# Local unpacked Chromium / Edge MV3 build (includes declarativeNetRequestFeedback for Matched Rules)
+npm run build:mv3
 
-- Chromium: `dist/build/uBOLite.chromium`
-- Edge: `dist/build/uBOLite.edge`
-- Firefox: `dist/build/uBOLite.firefox`
-- Safari: `dist/build/uBOLite.safari`
+# Store / release Chromium MV3 build (omits declarativeNetRequestFeedback)
+npm run build:mv3:release
 
-The folder `dist/build/mv3-data` will cache data fetched from remote servers, so as to avoid fetching repeatedly from remote servers with repeated build commands. Use `make cleanassets` to remove all locally cached filter lists if you want to build with latest versions of filter lists.
+# Microsoft Edge MV3 package (rulesets relocated to package root)
+npm run build:edge
 
-The file `dist/build/uBOLite.[platform]/log.txt` will contain information about what happened during the build process.
+# Refresh upstream filter lists and rebuild
+npm run refresh:mv3
+```
 
-The entry in the `Makefile` which implement the build process is `tools/make-mv3.sh [platform]`.[1] This Bash script copy various files from uBlock Origin branch and MV3-specific branch into a single folder which will be the final extension package.
+The build output is written to `dist/build/uBOLite.chromium` (or `dist/build/uBOLite.edge`), which can be loaded via `chrome://extensions` or `edge://extensions` with **Developer mode** enabled.
 
-Notably, `tools/make-mv3.sh [platform]` calls a Nodejs script which purpose is to convert the filter lists into various rulesets to be used in a declarative way. The Nodejs version required is 17.5.0 or above.
+## Source & License
 
-All the final rulesets are present in the `dist/build/uBOLite.[platform]/rulesets` in the final extension package.
-
----
-
-[1] https://github.com/gorhill/uBlock/blob/c4d324362fdb95ff8ef20f0b18f42f0eec955433/tools/make-mv3.sh<br>
+- Repository: https://github.com/nguyenvietnhan/uzero
+- Upstream origin: https://github.com/gorhill/uBlock
+- License: **GPLv3** — see `LICENSE.txt`

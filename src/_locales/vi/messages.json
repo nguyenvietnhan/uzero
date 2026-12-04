@@ -60,7 +60,7 @@
     "description": "appears as tab name in dashboard"
   },
   "assetViewerPageName": {
-    "message": "uBlock₀ - Trình xem nội dung",
+    "message": "uZero - Trình xem nội dung",
     "description": "Title for the asset viewer page"
   },
   "advancedSettingsPageName": {
@@ -68,15 +68,15 @@
     "description": "Title for the advanced settings page"
   },
   "popupPowerSwitchInfo": {
-    "message": "Nhấp chuột: vô hiệu/kích hoạt uBlock₀ cho trang này.\nCtrl + nhấp chuột: chỉ vô hiệu uBlock₀ trên trang này.",
+    "message": "Nhấp chuột: vô hiệu/kích hoạt uZero cho trang này.\nCtrl + nhấp chuột: chỉ vô hiệu uZero trên trang này.",
     "description": "English: Click: disable/enable uBlock₀ for this site.\n\nCtrl+click: disable uBlock₀ only on this page."
   },
   "popupPowerSwitchInfo1": {
-    "message": "Nhấp chuột để vô hiệu uBlock₀ cho trang này. \n\nCtrl + nhấp chuột để tắt uBlock₀ chỉ trên trang này.",
+    "message": "Nhấp chuột để vô hiệu uZero cho trang này. \n\nCtrl + nhấp chuột để tắt uZero chỉ trên trang này.",
     "description": "Message to be read by screen readers"
   },
   "popupPowerSwitchInfo2": {
-    "message": "Nhấp để bật uBlock₀ trên trang này.",
+    "message": "Nhấp để bật uZero trên trang này.",
     "description": "Message to be read by screen readers"
   },
   "popupBlockedRequestPrompt": {
@@ -556,7 +556,7 @@
     "description": "Button in the 'My filters' pane"
   },
   "1pExportFilename": {
-    "message": "my-ublock-static-filters_{{datetime}}.txt",
+    "message": "my-uzero-static-filters_{{datetime}}.txt",
     "description": "English: my-ublock-static-filters_{{datetime}}.txt"
   },
   "1pApplyChanges": {
@@ -600,7 +600,7 @@
     "description": "Button in the 'My rules' pane"
   },
   "rulesDefaultFileName": {
-    "message": "my-ublock-dynamic-rules_{{datetime}}.txt",
+    "message": "my-uzero-dynamic-rules_{{datetime}}.txt",
     "description": "default file name to use"
   },
   "rulesHint": {
@@ -628,7 +628,7 @@
     "description": "English: a sort option for list of rules."
   },
   "whitelistPrompt": {
-    "message": "Các đường dẫn trang web đáng tin cậy cố định vô hiệu hóa uBlock Origin. Một mục trên dòng.",
+    "message": "Các đường dẫn trang web đáng tin cậy cố định vô hiệu hóa uZero. Một mục trên dòng.",
     "description": "A concise description of the 'Trusted sites' pane."
   },
   "whitelistImport": {
@@ -640,7 +640,7 @@
     "description": "Button in the 'Trusted sites' pane"
   },
   "whitelistExportFilename": {
-    "message": "my-ublock-trusted-sites_{{datetime}}.txt",
+    "message": "my-uzero-trusted-sites_{{datetime}}.txt",
     "description": "The default filename to use for import/export purpose"
   },
   "whitelistApply": {
@@ -932,7 +932,7 @@
     "description": "First paragraph of 'Filter issues' section in Support pane"
   },
   "supportS3P2": {
-    "message": "<b>Lưu ý quan trọng:<b> Tránh sử dụng các bộ chặn có chức năng tương tự song song uBlock Origin vì có thể gây ra lỗi bộ lọc trên nhiều trang web.",
+    "message": "<b>Lưu ý quan trọng:</b> Tránh sử dụng các bộ chặn có chức năng tương tự song song uZero vì có thể gây ra lỗi bộ lọc trên nhiều trang web.",
     "description": "Second paragraph of 'Filter issues' section in Support pane"
   },
   "supportS3P3": {
@@ -944,7 +944,7 @@
     "description": "Header of 'Bug report' section in Support pane"
   },
   "supportS4P1": {
-    "message": "Báo cáo lỗi cho uBlock Origin cho <span data-url=\"https://github.com/uBlockOrigin/uBlock-issues/issues?q=is%3Aissue\"><code>uBlockOrigin/uBlock-issue</code> issue tracker</span>. <u>Cần tài khoản GitHub</u>",
+    "message": "Báo cáo lỗi của uZero tại <span data-url=\"https://github.com/nguyenvietnhan/uzero/issues?q=is%3Aissue\"><code>nguyenvietnhan/uzero</code> issue tracker</span>. <u>Cần tài khoản GitHub.</u>",
     "description": "First paragraph of 'Bug report' section in Support pane"
   },
   "supportS5H": {
@@ -992,7 +992,7 @@
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option3": {
-    "message": "Phát hiện uBlock Origin",
+    "message": "Phát hiện uZero",
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option4": {
@@ -1000,7 +1000,7 @@
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option5": {
-    "message": "Trục trặc khi bật uBlock Origin",
+    "message": "Trục trặc khi bật uZero",
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option6": {
@@ -1060,7 +1060,7 @@
     "description": "Text for button to create a backup of all settings"
   },
   "aboutBackupFilename": {
-    "message": "my-ublock-backup_{{datetime}}.txt",
+    "message": "my-uzero-backup_{{datetime}}.txt",
     "description": "English: my-ublock-backup_{{datetime}}.txt"
   },
   "aboutRestoreDataButton": {
@@ -1072,7 +1072,7 @@
     "description": "English: Reset to default settings..."
   },
   "aboutRestoreDataConfirm": {
-    "message": "Các thiết lập của bạn sẽ bị ghi đè bởi dữ liệu đã lưu vào lúc {{time}}, và uBlock₀ sẽ khởi động lại. \n\nGhi đè các thiết lập hiện tại bằng dữ liệu đã lưu?",
+    "message": "Các thiết lập của bạn sẽ bị ghi đè bởi dữ liệu đã lưu vào lúc {{time}}, và uZero sẽ khởi động lại. \n\nGhi đè các thiết lập hiện tại bằng dữ liệu đã lưu?",
     "description": "Message asking user to confirm restore"
   },
   "aboutRestoreDataError": {
@@ -1080,7 +1080,7 @@
     "description": "Message to display when an error occurred during restore"
   },
   "aboutResetDataConfirm": {
-    "message": "Các thiết lập sẽ bị xóa và uBlock₀ sẽ khởi động lại. \n\nThiết lập uBlock₀ về cấu hình ban đầu?",
+    "message": "Các thiết lập sẽ bị xóa và uZero sẽ khởi động lại. \n\nThiết lập uZero về cấu hình ban đầu?",
     "description": "Message asking user to confirm reset"
   },
   "errorCantConnectTo": {
@@ -1132,7 +1132,7 @@
     "description": "Used as a title for the document-blocked page"
   },
   "docblockedPrompt1": {
-    "message": "uBlock Origin đã chặn tải trang sau:",
+    "message": "uZero đã chặn tải trang sau:",
     "description": "Used in the strict-blocking page"
   },
   "docblockedPrompt2": {
@@ -1306,6 +1306,26 @@
   "unprocessedRequestTooltip": {
     "message": "Không thể lọc đúng cách khi khởi chạy trình duyệt. Tải lại trang để đảm bảo lọc thích hợp.",
     "description": "A warning which will appear in the popup panel if needed"
+  },
+  "popupTipRefresh": {
+    "message": "Nhấp để tải lại trang này",
+    "description": "Tooltip for refresh button in popup-fenix"
+  },
+  "noDashboardNotice": {
+    "message": "Quản trị viên của bạn đã tắt quyền truy cập bảng điều khiển",
+    "description": "Message displayed when dashboard access is disabled by administrator"
+  },
+  "settingsThemeAuto": {
+    "message": "Tự động",
+    "description": "Automatic light/dark theme option in settings"
+  },
+  "settingsThemeLight": {
+    "message": "Sáng",
+    "description": "Light theme option in settings"
+  },
+  "settingsThemeDark": {
+    "message": "Tối",
+    "description": "Dark theme option in settings"
   },
   "dummy": {
     "message": "Đây là mục cuối",

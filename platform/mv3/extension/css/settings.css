@@ -55,6 +55,38 @@ label:has(input[type="checkbox"][disabled]) + legend {
 /* ==========================================================================
    SETTINGS PANE — Clean Elevated Cards
    ========================================================================== */
+#firstRunBanner {
+    display: none;
+}
+body.firstRun #firstRunBanner {
+    align-items: flex-start;
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-2);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 14px 18px;
+}
+#firstRunBanner .firstRunBody h3 {
+    color: var(--ink-1);
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+#firstRunBanner .firstRunBody p {
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 0;
+}
+#firstRunBanner #dismissFirstRun {
+    flex-shrink: 0;
+    min-height: 28px;
+    padding: 4px 10px;
+}
 section[data-pane="settings"] > div {
     background-color: var(--surface-0);
     border: 1px solid var(--border-1);
@@ -173,6 +205,25 @@ section[data-pane="settings"] p:has(button) {
     gap: 8px;
     margin: 12px 0 0;
 }
+.statusBanner {
+    border: 1px solid var(--border-1);
+    border-radius: 6px;
+    background-color: var(--surface-2);
+    color: var(--ink-1);
+    font-size: 12.5px;
+    line-height: 1.4;
+    margin: 10px 0 0;
+    padding: 8px 12px;
+}
+.statusBanner.error {
+    background-color: var(--sf-error-surface);
+    border-color: var(--sf-error-ink);
+    color: var(--sf-error-ink);
+}
+.statusBanner.success {
+    border-color: var(--cm-positive);
+    color: var(--cm-positive);
+}
 
 /* ==========================================================================
    FILTER LISTS (RULESETS) PANE — Card Groups & Smooth Rows
@@ -245,7 +296,9 @@ body.committing #commit-spinner {
     display: flex;
     flex-direction: column;
 }
-.listEntry[data-role="rootnode"] > .listEntries:not(:empty) {
+.listEntry[data-role="rootnode"]:not(.hideUnused) > .listEntries:not(:empty),
+.listEntry[data-role="rootnode"].hideUnused > .listEntries:has(> .listEntry:is(.isDefault, :has(> .detailbar input:checked))),
+#lists.searchMode .listEntry[data-role="rootnode"].searchMatch > .listEntries:has(> .listEntry.searchMatch) {
     border-top: 1px solid var(--border-1);
     margin-top: 8px;
     padding-top: 6px;
@@ -337,6 +390,9 @@ body.committing #commit-spinner {
 .listEntry[data-role="leaf"][data-imported][data-remove] {
     text-decoration: line-through 2px var(--info3-ink);
 }
+.listEntry[data-role="leaf"].failed > .detailbar .listname {
+    color: var(--sf-error-ink);
+}
 
 body.noMoreRuleset .listEntry:has(> .detailbar input:not(:checked)) {
     opacity: 0.5;
@@ -352,6 +408,17 @@ body.noMoreRuleset .listEntry:has(> .detailbar input:not(:checked)) {
 }
 #lists.searchMode > .listEntries .listExpander {
     visibility: hidden;
+}
+#lists.searchMode:not(:has(.listEntry.searchMatch))::after {
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    color: var(--ink-3);
+    content: attr(data-empty-search);
+    display: block;
+    font-size: 13px;
+    padding: 20px;
+    text-align: center;
 }
 
 /* Imported list aside card */
@@ -483,7 +550,11 @@ section[data-pane="filters"] li > div span.copy.copied {
 }
 section[data-pane="filters"] span[contenteditable]:empty:not(:focus)::before {
     color: var(--ink-4);
-    content: '\2026';
+    content: attr(data-placeholder);
+}
+.cm-editor.cm-focused {
+    outline: 2px solid var(--accent-surface-1);
+    outline-offset: -1px;
 }
 section[data-pane="filters"] span[contenteditable]:empty ~ * {
     display: none;

@@ -34,11 +34,11 @@
                 <div id="hostname"><span></span>&shy;<span>&nbsp;</span></div>
                 <div class="siteControls">
                     <div class="rulesetTools">
-                        <span id="saveRules" class="fa-icon" data-i18n-title="popupTipSaveRules">lock</span>
-                        <span id="revertRules" class="fa-icon" data-i18n-title="popupTipRevertRules">eraser</span>
-                        <span id="refresh" class="fa-icon" data-i18n-title="popupTipRefresh">refresh</span>
+                        <span id="saveRules" class="fa-icon" role="button" tabindex="0" data-i18n-title="popupTipSaveRules">lock</span>
+                        <span id="revertRules" class="fa-icon" role="button" tabindex="0" data-i18n-title="popupTipRevertRules">eraser</span>
+                        <span id="refresh" class="fa-icon" role="button" tabindex="0" data-i18n-title="popupTipRefresh">refresh</span>
                     </div>
-                    <div id="switch" role="switch" aria-label tabindex="0" title>
+                    <div id="switch" role="switch" aria-checked="true" aria-label tabindex="0" title>
                         <span class="switchThumb"></span>
                     </div>
                 </div>
@@ -77,10 +77,10 @@
             </div>
 
             <div id="moreOrLess" class="">
-                <span id="moreButton">
+                <span id="moreButton" role="button" tabindex="0">
                     <span data-i18n="popupMoreButton_v2"></span>&ensp;<span class="fa-icon">angle-up</span>
                 </span>
-                <span id="lessButton">
+                <span id="lessButton" role="button" tabindex="0">
                     <span class="fa-icon">angle-up</span>&ensp;<span data-i18n="popupLessButton_v2"></span>
                 </span>
             </div>

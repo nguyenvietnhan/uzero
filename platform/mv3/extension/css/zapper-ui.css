@@ -12,8 +12,10 @@
 }
 
 #ubol-zapper aside > div {
-    background-color: var(--surface-1);
-    border: 1px solid rgba(0,0,0,0.5);
+    background-color: var(--surface-0);
+    border: 1px solid var(--border-2);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
     box-sizing: border-box;
     fill: none;
     stroke: var(--ink-1);
@@ -22,7 +24,7 @@
     height: var(--quit-button-size);
 }
 #ubol-zapper aside > div:hover {
-    background-color: var(--surface-2)
+    background-color: var(--surface-2);
 }
 :root:not(.mobile) #pick {
     display: none;

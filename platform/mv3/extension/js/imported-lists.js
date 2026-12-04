@@ -56,7 +56,9 @@ async function scheduleImportedListsUpdate(lists) {
     let earlierTime = 0;
     for ( const list of lists ) {
         if ( list.enabled !== true ) { continue; }
-        const updateTime = list.time.updated + list.expires * MS_PER_DAY;
+        const baseTime = list.time.updated || list.time.failed || list.time.added || Date.now();
+        const intervalDays = list.lastError ? Math.min(list.expires || 7, 1) : (list.expires || 7);
+        const updateTime = baseTime + intervalDays * MS_PER_DAY;
         if ( earlierTime !== 0 && earlierTime < updateTime ) { continue; }
         earlierTime = updateTime;
     }
@@ -84,7 +86,7 @@ export async function getImportedLists() {
 
 export async function updateEnabledImportedLists(toEnable, toDisable) {
     const importedLists = await getImportedLists();
-    const reImported = /^[a-z-]+:\/\//;
+    const reImported = /^https?:\/\//;
     const enableRulesetIds = toEnable.filter(a => reImported.test(a));
     const disableRulesetIds = toDisable.filter(a => reImported.test(a));
     if ( enableRulesetIds.length === 0 ) {
@@ -160,14 +162,24 @@ export async function getImportedListCompiledData(listid) {
 /******************************************************************************/
 
 export async function updateImportedListData(listid, details) {
+    const lists = await getImportedLists();
+    const list = lists.find(a => listid === a.id);
+    if ( details.error ) {
+        if ( list !== undefined ) {
+            list.lastError = String(details.error);
+            list.time.failed = Date.now();
+            await saveImportedLists(lists);
+        }
+        return { listid, error: details.error };
+    }
     if ( details.compiled ) {
         await localWrite(`rulesets.imported.compiled.${listid}`, details.compiled);
     } else {
         await localRemove(`rulesets.imported.compiled.${listid}`);
     }
-    const lists = await getImportedLists();
-    const list = lists.find(a => listid === a.id);
     if ( list === undefined ) { return; }
+    delete list.lastError;
+    delete list.time.failed;
     list.time.updated = Date.now();
     if ( details.title ) { list.name = details.title; }
     if ( details.homeURL ) { list.homeURL = details.homeURL; }
@@ -217,7 +229,7 @@ export async function addImportedLists(toImport) {
     if ( lists.length !== beforeCount ) {
         await saveImportedLists(lists);
     }
-    return true;
+    return lists.length !== beforeCount;
 }
 
 /******************************************************************************/

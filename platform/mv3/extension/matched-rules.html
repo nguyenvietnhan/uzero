@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="color-scheme" content="light dark" />
-<title>Matched rules</title>
+<title data-i18n="matchedRulesPageName">Matched rules</title>
 <link rel="stylesheet" href="css/default.css">
 <link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/fa-icons.css">
@@ -15,6 +15,14 @@
 
 <body>
 
+<header id="matchedHeader">
+    <div>
+        <h1 data-i18n="matchedRulesPageName">Matched rules</h1>
+        <span id="matchedCount" class="badge">0</span>
+    </div>
+    <button id="refreshMatched" class="iconified" type="button"><span class="fa-icon">refresh</span><span data-i18n="loggerReloadTip">Refresh</span><span class="hover"></span></button>
+</header>
+<div id="matchedEmpty" hidden data-i18n="matchedRulesEmpty">No declarative rules matched on this tab yet.</div>
 <div id="matchedEntries">
 </div>
 

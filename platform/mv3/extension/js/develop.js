@@ -108,6 +108,11 @@ class Editor {
         this.modifiedRange.start = 1;
         this.modifiedRange.end = this.view.state.doc.lines;
         this.updateViewAsync();
+        self.addEventListener('beforeunload', ev => {
+            if ( this.editorTextChanged() ) {
+                ev.preventDefault();
+            }
+        });
     }
 
     normalizeEditorText(text) {
@@ -620,6 +625,14 @@ async function start() {
         const select = qs$('#editors');
         const mode = select.value;
         if ( mode === editor.mode ) { return; }
+        if ( editor.editorTextChanged() ) {
+            const msg = i18n.getMessage('developUnsavedConfirm') ||
+                'Discard unsaved changes and switch editor?';
+            if ( self.confirm(msg) !== true ) {
+                select.value = editor.mode;
+                return;
+            }
+        }
         editor.selectEditor(mode);
         localWrite('dashboard.develop.editor', editor.mode);
     });

@@ -19,7 +19,7 @@
     Home: https://github.com/gorhill/uBlock
 */
 
-import { dom, qs$ } from './dom.js';
+import { dom, qs$, qsa$ } from './dom.js';
 import { getTroubleshootingInfo } from './troubleshooting.js';
 import { sendMessage } from './ext.js';
 
@@ -34,17 +34,22 @@ const reportedPage = (( ) => {
         parsedURL.username = '';
         parsedURL.password = '';
         parsedURL.hash = '';
+        const rawHref = parsedURL.href;
         const select = qs$('select[name="url"]');
-        dom.text(select.options[0], parsedURL.href);
         if ( parsedURL.search !== '' ) {
-            const option = dom.create('option');
-            parsedURL.search = '';
-            dom.text(option, parsedURL.href);
-            select.append(option);
+            const strippedURL = new URL(rawHref);
+            strippedURL.search = '';
+            dom.text(select.options[0], strippedURL.href);
+            const fullOption = dom.create('option');
+            dom.text(fullOption, rawHref);
+            select.append(fullOption);
+        } else {
+            dom.text(select.options[0], rawHref);
         }
         if ( parsedURL.pathname !== '/' ) {
             const option = dom.create('option');
             parsedURL.pathname = '';
+            parsedURL.search = '';
             dom.text(option, parsedURL.href);
             select.append(option);
         }
@@ -67,10 +72,12 @@ function reportSpecificFilterType() {
 /******************************************************************************/
 
 async function reportSpecificFilterIssue() {
+    if ( reportedPage === null ) { return; }
+    const issueType = reportSpecificFilterType();
+    if ( issueType === '[unknown]' ) { return; }
     const githubURL = new URL(
         'https://github.com/uBlockOrigin/uAssets/issues/new?template=specific_report_from_ubol.yml'
     );
-    const issueType = reportSpecificFilterType();
     let title = `${reportedPage.hostname}: ${issueType}`;
     if ( qs$('#isNSFW').checked ) {
         title = `[nsfw] ${title}`;
@@ -94,28 +101,49 @@ async function reportSpecificFilterIssue() {
 
 /******************************************************************************/
 
-getTroubleshootingInfo(reportedPage).then(config => {
-    qs$('[data-i18n="supportS5H"] + pre').textContent = config;
+dom.on('[data-url]', 'click', ev => {
+    const elem = ev.target.closest('[data-url]');
+    const url = dom.attr(elem, 'data-url');
+    if ( typeof url !== 'string' || url === '' ) { return; }
+    sendMessage({ what: 'gotoURL', url });
+    ev.preventDefault();
+});
 
-    dom.on('[data-url]', 'click', ev => {
-        const elem = ev.target.closest('[data-url]');
-        const url = dom.attr(elem, 'data-url');
-        if ( typeof url !== 'string' || url === '' ) { return; }
-        sendMessage({ what: 'gotoURL', url });
+{
+    const reportBtn = qs$('[data-i18n="supportReportSpecificButton"]');
+    const updateReportBtnState = ( ) => {
+        dom.attr(
+            reportBtn,
+            'disabled',
+            reportedPage !== null && reportSpecificFilterType() !== '[unknown]'
+                ? null
+                : ''
+        );
+    };
+    updateReportBtnState();
+    dom.on('select[name="type"]', 'change', updateReportBtnState);
+}
+
+if ( reportedPage !== null ) {
+    dom.on('[data-i18n="supportReportSpecificButton"]', 'click', ev => {
+        reportSpecificFilterIssue();
         ev.preventDefault();
     });
 
-    if ( reportedPage !== null ) {
-        dom.on('[data-i18n="supportReportSpecificButton"]', 'click', ev => {
-            reportSpecificFilterIssue();
-            ev.preventDefault();
-        });
-
-        dom.on('[data-i18n="supportFindSpecificButton"]', 'click', ev => {
-            const url = new URL('https://github.com/uBlockOrigin/uAssets/issues');
-            url.searchParams.set('q', `is:issue sort:updated-desc "${reportedPage.hostname}" in:title`);
-            sendMessage({ what: 'gotoURL', url: url.href });
-            ev.preventDefault();
-        });
+    dom.on('[data-i18n="supportFindSpecificButton"]', 'click', ev => {
+        const url = new URL('https://github.com/uBlockOrigin/uAssets/issues');
+        url.searchParams.set('q', `is:issue sort:updated-desc "${reportedPage.hostname}" in:title`);
+        sendMessage({ what: 'gotoURL', url: url.href });
+        ev.preventDefault();
+    });
+} else {
+    for ( const elem of qsa$('.supportEntry') ) {
+        elem.hidden = true;
     }
+}
+
+getTroubleshootingInfo(reportedPage).then(config => {
+    qs$('[data-i18n="supportS5H"] + pre').textContent = config;
+}).catch(reason => {
+    qs$('[data-i18n="supportS5H"] + pre').textContent = String(reason || '');
 });

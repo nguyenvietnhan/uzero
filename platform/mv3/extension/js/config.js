@@ -75,11 +75,11 @@ async function _saveRulesetConfig() {
 /******************************************************************************/
 
 export function loadRulesetConfig() {
-    pendingOpPromise = pendingOpPromise.then(_loadRulesetConfig);
+    pendingOpPromise = pendingOpPromise.catch(( ) => { }).then(_loadRulesetConfig);
     return pendingOpPromise;
 }
 
 export function saveRulesetConfig() {
-    pendingOpPromise = pendingOpPromise.then(_saveRulesetConfig);
+    pendingOpPromise = pendingOpPromise.catch(( ) => { }).then(_saveRulesetConfig);
     return pendingOpPromise;
 }

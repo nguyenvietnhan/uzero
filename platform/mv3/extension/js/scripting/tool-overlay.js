@@ -113,8 +113,8 @@ self.ubolOverlay = {
         if ( ev.key !== 'Escape' && ev.which !== 27 ) { return; }
         ev.stopPropagation();
         ev.preventDefault();
-        if ( self.ubolOverlay.onmessage ) {
-            self.ubolOverlay.onmessage({ what: 'quitTool' });
+        if ( self.ubolOverlay.onMessage ) {
+            self.ubolOverlay.onMessage({ what: 'quitTool' });
         }
     },
 

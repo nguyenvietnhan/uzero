@@ -49,16 +49,22 @@ export class ReadWriteDNREditor extends DNREditor {
         localRead('userDnrRuleCount').then(userDnrRuleCount => {
             this.updateSummaryPanel(editor, { userDnrRuleCount });
         });
-        browser.storage.onChanged.addListener((changes, area) => {
-            if ( area !== 'local' ) { return; }
-            const { userDnrRuleCount } = changes;
-            if ( userDnrRuleCount instanceof Object === false ) { return; }
-            const { newValue } = changes.userDnrRuleCount;
-            this.updateSummaryPanel(editor, { userDnrRuleCount: newValue });
-        });
+        if ( this.onStorageChanged === undefined ) {
+            this.onStorageChanged = (changes, area) => {
+                if ( area !== 'local' ) { return; }
+                const { userDnrRuleCount } = changes;
+                if ( userDnrRuleCount instanceof Object === false ) { return; }
+                const { newValue } = changes.userDnrRuleCount;
+                this.updateSummaryPanel(editor, { userDnrRuleCount: newValue });
+            };
+        }
+        browser.storage.onChanged.addListener(this.onStorageChanged);
     }
 
     off(editor) {
+        if ( this.onStorageChanged !== undefined ) {
+            browser.storage.onChanged.removeListener(this.onStorageChanged);
+        }
         this.updateSummaryPanel(editor, null);
         this.updateFeedbackPanel(editor, null);
     }
@@ -360,7 +366,7 @@ export class ReadWriteDNREditor extends DNREditor {
     }
 
     exportToFile(text) {
-        return super.exportToFile(text, 'my-ubol-dnr-rules.json');
+        return super.exportToFile(text, 'my-uzero-dnr-rules.json');
     }
 
     importFromPaste(editor, transaction) {

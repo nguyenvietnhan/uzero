@@ -108,7 +108,7 @@
     "description": "Placeholder text which describes the purpose of the textarea widget"
   },
   "customListImportUserScriptsInfo": {
-    "message": "To enforce cosmetic or scriptlet filters from imported lists, you must grant uBO Lite permission to run user scripts.",
+    "message": "To enforce cosmetic or scriptlet filters from imported lists, you must grant uZero MV3 permission to run user scripts.",
     "description": "A notice to inform user that the enforcement of some filters requires permission to execute 'user scripts'"
   },
   "customFiltersImportExportLabel": {
@@ -120,7 +120,7 @@
     "description": "Placeholder text which describes the purpose of the textarea widget"
   },
   "userScriptsInfo": {
-    "message": "Open your browser's extensions page (<code>chrome://extensions</code> in Chrome or <code>about:addons</code> in Firefox), open <b>uBO Lite</b> details, and toggle on <b>Allow user scripts</b> (also referred to as “unverified third-party scripts”).",
+    "message": "Open your browser's extensions page (<code>chrome://extensions</code> in Chrome or <code>about:addons</code> in Firefox), open <b>uZero MV3</b> details, and toggle on <b>Allow user scripts</b> (also referred to as “unverified third-party scripts”).",
     "description": "A notice to inform user on how to enable 'user scripts' permission"
   },
   "aboutChangelog": {
@@ -192,7 +192,7 @@
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option3": {
-    "message": "Detects uBO Lite",
+    "message": "Detects uZero MV3",
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option4": {
@@ -200,7 +200,7 @@
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option5": {
-    "message": "Malfunctions when uBO Lite is enabled",
+    "message": "Malfunctions when uZero MV3 is enabled",
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option6": {
@@ -272,12 +272,12 @@
     "description": "This describes the 'complete' filtering mode"
   },
   "noFilteringModeDescription": {
-      "message": "List of websites for which no filtering will take place.",
-      "description": "A short description for the editable field which lists trusted sites"
+    "message": "List of websites for which no filtering will take place.",
+    "description": "A short description for the editable field which lists trusted sites"
   },
   "noFilteringModePlaceholder": {
-      "message": "[hostnames only]\nexample.com\ngames.example\n...",
-      "description": "Default text for in edit field"
+    "message": "[hostnames only]\nexample.com\ngames.example\n...",
+    "description": "Default text for in edit field"
   },
   "behaviorSectionLabel": {
     "message": "Behavior",
@@ -312,7 +312,7 @@
     "description": "Header for filter-creation section in the dashboard"
   },
   "sandboxEditorUserScriptsInfo": {
-    "message": "To enforce cosmetic or scriptlet filters from the sandbox, you must grant uBO Lite permission to run user scripts.",
+    "message": "To enforce cosmetic or scriptlet filters from the sandbox, you must grant uZero MV3 permission to run user scripts.",
     "description": "A notice to inform user that the enforcement of some filters requires permission to execute 'user scripts'"
   },
   "developerModeLabel": {
@@ -344,7 +344,7 @@
     "description": "Web page title for the strict-blocked page"
   },
   "strictblockSentence1": {
-    "message": "uBO Lite has prevented the following page from loading:",
+    "message": "uZero MV3 has prevented the following page from loading:",
     "description": "Sentence used in the strict-blocked page"
   },
   "strictblockReasonSentence1": {
@@ -478,5 +478,81 @@
   "unpickerUsage": {
     "message": "Select a filter below to highlight matching elements in the web page. Click the trash can to remove a filter.",
     "description": "Summary description on how to use the tool to remove custom filters"
+  },
+  "firstRunTitle": {
+    "message": "Welcome to uZero MV3",
+    "description": "Heading on first-run welcome banner in dashboard"
+  },
+  "firstRunDesc": {
+    "message": "Optimal protection and Vietnamese filter lists (ABPVN) are enabled by default. Use the toolbar popup anytime to adjust blocking mode per site.",
+    "description": "Description on first-run welcome banner in dashboard"
+  },
+  "firstRunDismiss": {
+    "message": "Got it",
+    "description": "Button label to dismiss the first-run welcome banner"
+  },
+  "sandboxUndoTip": {
+    "message": "Undo",
+    "description": "Tooltip for undo button in sandbox filter editor"
+  },
+  "sandboxRedoTip": {
+    "message": "Redo",
+    "description": "Tooltip for redo button in sandbox filter editor"
+  },
+  "sandboxToggleCommentTip": {
+    "message": "Toggle comment",
+    "description": "Tooltip for toggle comment button in sandbox filter editor"
+  },
+  "developUnsavedConfirm": {
+    "message": "Discard unsaved changes and switch editor?",
+    "description": "Confirmation prompt before switching editors with unsaved changes"
+  },
+  "importInvalidUrl": {
+    "message": "Please enter a valid HTTPS filter list URL.",
+    "description": "Validation error when importing a non-HTTPS or malformed filter list URL"
+  },
+  "searchNoMatch": {
+    "message": "No matching filter lists found.",
+    "description": "Empty state shown when filter list search matches no items"
+  },
+  "customFiltersImportNoValid": {
+    "message": "No valid cosmetic filters found (network rules belong in the Sandbox editor below).",
+    "description": "Validation error when importing custom filters with no valid cosmetic rules"
+  },
+  "popupToolRestricted": {
+    "message": "This tool cannot run on restricted browser pages.",
+    "description": "Error banner in popup when zapper or picker cannot attach to a restricted page"
+  },
+  "backupSuccess": {
+    "message": "Settings backed up.",
+    "description": "Status banner message after settings backup succeeds"
+  },
+  "restoreError": {
+    "message": "Failed to restore settings.",
+    "description": "Error banner message when restoring or loading settings fails"
+  },
+  "restoreFromFileConfirm": {
+    "message": "All your current settings will be replaced with this backup. Continue?",
+    "description": "Confirmation prompt before restoring settings from a JSON backup file"
+  },
+  "restoreSuccess": {
+    "message": "Settings restored successfully.",
+    "description": "Status banner message after settings restore or reset succeeds"
+  },
+  "matchedRulesPageName": {
+    "message": "Matched rules",
+    "description": "Title and heading for matched DNR rules viewer page"
+  },
+  "loggerReloadTip": {
+    "message": "Refresh",
+    "description": "Refresh button label on matched rules page"
+  },
+  "matchedRulesEmpty": {
+    "message": "No declarative rules matched on this tab yet.",
+    "description": "Empty state message on matched rules page"
+  },
+  "popupTipMatchedRules": {
+    "message": "View matched rules for this tab",
+    "description": "Tooltip for matched rules button in popup"
   }
 }

@@ -32,6 +32,7 @@ textarea {
     padding-right: var(--default-gap-xsmall);
     }
 .permatoolbar button.active {
+    color: rgb(var(--primary-50));
     fill: rgb(var(--primary-50));
     }
 .permatoolbar button > .fa-icon {
@@ -52,10 +53,12 @@ textarea {
     width: 1em;
     }
 #info {
-    fill: #ccc;
+    color: var(--ink-3);
+    fill: var(--ink-3);
     }
 #info:hover {
-    fill: #000;
+    color: var(--ink-1);
+    fill: var(--ink-1);
     }
 
 /*
@@ -111,8 +114,9 @@ textarea {
 }
 #netInspector.paused #pause > .fa-icon[data-i18n-title="loggerUnpauseTip"] {
     display: inline-flex;
+    color: #5F9EA0;
     fill: #5F9EA0;
-}
+    }
 #netInspector #filterExprGroup {
     display: flex;
     position: relative;
@@ -783,10 +787,11 @@ body[dir="rtl"] .netFilteringDialog > div.panes > .dynamic .row > span:nth-of-ty
     padding: 0 0.5em;
     }
 .netFilteringDialog > div.panes > .dynamic > .toolbar #saveRules {
-    background-color: #ffe;
-    border: 1px solid #ddc;
+    background-color: var(--sf-warning-surface);
+    border: 1px solid var(--border-2);
     border-radius: 4px;
-    fill: #888;
+    color: var(--sf-warning-ink);
+    fill: var(--sf-warning-ink);
     cursor: pointer;
     font-size: 2em;
     visibility: hidden;
@@ -796,7 +801,8 @@ body.dirty .netFilteringDialog > div.panes > .dynamic > .toolbar #saveRules {
     visibility: visible;
     }
 .netFilteringDialog > div.panes > .dynamic > .toolbar #saveRules:hover {
-    fill: black;
+    color: var(--ink-1);
+    fill: var(--ink-1);
     }
 .netFilteringDialog > div.panes > .dynamic > .toolbar .entry {
     display: none;

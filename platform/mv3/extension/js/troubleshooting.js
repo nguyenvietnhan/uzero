@@ -102,7 +102,11 @@ export async function getTroubleshootingInfo(details) {
     })();
     const modes = [ 'no filtering', 'basic', 'optimal', 'complete' ];
     const filtering = {};
-    if ( details?.siteMode ) {
+    const hasSiteMode = typeof details?.siteMode === 'number' &&
+        Number.isNaN(details.siteMode) === false &&
+        details.siteMode >= 0 &&
+        details.siteMode < modes.length;
+    if ( hasSiteMode ) {
         filtering.site = `${modes[details.siteMode]}`;
     }
     filtering.default = `${modes[defaultMode]}`;
@@ -122,7 +126,8 @@ export async function getTroubleshootingInfo(details) {
     if ( details?.tabId ) {
         let badge = '?';
         if ( currentConfig.showBlockedCount ) {
-            badge = await browser.action.getBadgeText({ tabId: details.tabId });
+            badge = await browser.action.getBadgeText({ tabId: details.tabId })
+                .catch(( ) => '?');
         }
         if ( badge ) {
             config.badge = badge;
@@ -132,24 +137,31 @@ export async function getTroubleshootingInfo(details) {
         config['user rules'] = userRules.length;
     }
     config.rules = enabledRulesets.reduce((a, b) => {
-        return a + rulesetDetails.get(b).rules.total;
+        return a + (rulesetDetails.get(b)?.rules?.total || 0);
     }, 0);
     const defaultRulesets = defaultConfig.rulesets;
-    for ( let i = 0; i < enabledRulesets.length; i++ ) {
-        const id = enabledRulesets[i];
-        if ( defaultRulesets.includes(id) ) { continue; }
-        enabledRulesets[i] = `+${id}`;
+    let redactedCount = 0;
+    const sanitizedRulesets = [];
+    for ( const id of enabledRulesets ) {
+        if ( defaultRulesets.includes(id) ) {
+            sanitizedRulesets.push(id);
+        } else if ( id.includes('://') ) {
+            redactedCount += 1;
+            sanitizedRulesets.push(`+[redacted imported list ${redactedCount}]`);
+        } else {
+            sanitizedRulesets.push(`+${id}`);
+        }
     }
     for ( const id of defaultRulesets ) {
         if ( enabledRulesets.includes(id) ) { continue; }
-        enabledRulesets.push(`-${id}`);
+        sanitizedRulesets.push(`-${id}`);
     }
-    config.rulesets = enabledRulesets.sort();
+    config.rulesets = sanitizedRulesets.sort();
     if ( registeredScripts.length !== 0 ) {
         config.scripting = registeredScripts;
     }
     if ( consoleOutput.length !== 0 ) {
-        config.console = details?.siteMode
+        config.console = hasSiteMode
             ? consoleOutput.slice(-8)
             : consoleOutput;
     }

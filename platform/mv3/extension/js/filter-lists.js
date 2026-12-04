@@ -158,12 +158,16 @@ export async function renderFilterLists(incremental = false) {
         );
         if ( isImported ) {
             listEntry.dataset.imported = '';
+            dom.cl.toggle(listEntry, 'failed', Boolean(ruleset.lastError));
         }
         const stats = rulesetStats(ruleset.id);
         if ( stats === undefined ) { return; }
-        listEntry.title = listStatsTemplate
+        const statsTitle = listStatsTemplate
             .replace('{{ruleCount}}', renderNumber(stats.ruleCount))
             .replace('{{filterCount}}', renderNumber(stats.filterCount));
+        listEntry.title = ruleset.lastError
+            ? `${ruleset.lastError}\n${statsTitle}`
+            : statsTitle;
         if ( isImported ) { return; }
         const fromAdmin = isAdminRuleset(ruleset.id);
         dom.cl.toggle(listEntry, 'fromAdmin', fromAdmin);
@@ -175,24 +179,25 @@ export async function renderFilterLists(incremental = false) {
     };
 
     const createListEntry = (entryid, listDetails, depth) => {
+        const escapedId = CSS.escape(entryid);
         if ( listDetails.lists === undefined ) {
-            const listEntry = qs$(`[data-role="leaf"][data-rulesetid="${entryid}"]`);
+            const listEntry = qs$(`[data-role="leaf"][data-rulesetid="${escapedId}"]`);
             if ( listEntry !== null ) { return listEntry; }
             return nodeFromTemplate('listEntryLeaf', '.listEntry');
         }
         if ( depth !== 0 ) {
-            const listEntry = qs$(`[data-role="node"][data-nodeid="${entryid}"]`);
+            const listEntry = qs$(`[data-role="node"][data-nodeid="${escapedId}"]`);
             if ( listEntry !== null ) { return listEntry; }
             return nodeFromTemplate('listEntryNode', '.listEntry');
         }
-        const listEntry = qs$(`[data-role="rootnode"][data-nodeid="${entryid}"]`);
+        const listEntry = qs$(`[data-role="rootnode"][data-nodeid="${escapedId}"]`);
         if ( listEntry !== null ) { return listEntry; }
         return nodeFromTemplate('listEntryRoot', '.listEntry');
     };
 
     const createListEntries = (parentkey, listTree, depth = 0) => {
         const treeEntries = Object.entries(listTree);
-        const listEntries = qs$(`#lists .listEntry[data-nodeid="${parentkey}"] > .listEntries`) ||
+        const listEntries = qs$(`#lists .listEntry[data-nodeid="${CSS.escape(parentkey)}"] > .listEntries`) ||
             qs$('#lists > .listEntries') ||
             nodeFromTemplate('listEntries', '.listEntries');
         if ( depth !== 0 ) {
@@ -369,7 +374,7 @@ function toggleHideUnusedLists(which) {
             hideUnusedSet.add(which);
         }
         const mustHide = doesHide === doesHideAll;
-        const groupSelector = `.listEntry[data-nodeid="${which}"]`;
+        const groupSelector = `.listEntry[data-nodeid="${CSS.escape(which)}"]`;
         dom.cl.toggle(groupSelector, 'hideUnused', mustHide);
     }
 
@@ -489,13 +494,34 @@ const applyEnabledRulesets = (( ) => {
 
 async function importFromInput() {
     const input = qs$('.importRulesetURL input[type="url"]');
-    const url = input.value;
-    if ( /^[a-z-]+:\/\/(?:\S+\/\S*|\/\S+)/m.test(url) === false ) { return; }
+    const url = input.value.trim();
+    let parsedURL;
+    try {
+        parsedURL = new URL(url);
+    } catch {
+    }
+    if (
+        parsedURL === undefined ||
+        parsedURL.protocol !== 'https:' ||
+        parsedURL.hostname === ''
+    ) {
+        dom.text(
+            '#dnrError',
+            i18n$('importInvalidUrl') || 'Please enter a valid HTTPS filter list URL.'
+        );
+        return;
+    }
+    dom.text('#dnrError', '');
     dom.cl.add(dom.body, 'committing');
-    await sendMessage({ what: 'importFilterList', url });
-    qs$('.importRulesetURL').open = false;
-    input.value = '';
-    dom.cl.remove(dom.body, 'committing');
+    try {
+        await sendMessage({ what: 'importFilterList', url: parsedURL.href });
+        qs$('.importRulesetURL').open = false;
+        input.value = '';
+    } catch (reason) {
+        dom.text('#dnrError', String(reason || 'Failed to import filter list.'));
+    } finally {
+        dom.cl.remove(dom.body, 'committing');
+    }
 }
 
 function removeImportedList(ev) {
@@ -525,6 +551,11 @@ function unremoveImportedList(ev) {
 /******************************************************************************/
 
 async function start() {
+    const listsContainer = qs$('#lists');
+    if ( listsContainer ) {
+        listsContainer.dataset.emptySearch =
+            i18n$('searchNoMatch') || 'No matching filter lists found.';
+    }
     await renderFilterLists();
 
     dom.on('#findInLists', 'input', searchFilterLists);

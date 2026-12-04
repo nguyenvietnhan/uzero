@@ -89,7 +89,90 @@ export async function backupToObject(currentConfig) {
 
 /******************************************************************************/
 
+const VALID_FILTERING_MODES = new Set([
+    'none', 'basic', 'optimal', 'complete',
+    'network', 'extendedSpecific', 'extendedGeneric',
+]);
+
+const BOOLEAN_CONFIG_KEYS = [
+    'autoReload',
+    'showBlockedCount',
+    'developerMode',
+    'strictBlockMode',
+    'popupBlockMode',
+];
+
+const STRING_ARRAY_KEYS = [
+    'cosmeticFilters',
+    'sandboxFilters',
+    'dnrRules',
+];
+
+const isStringArray = value =>
+    Array.isArray(value) && value.every(item => typeof item === 'string');
+
+export function validateBackupObject(targetConfig) {
+    if (
+        targetConfig === null ||
+        typeof targetConfig !== 'object' ||
+        Array.isArray(targetConfig)
+    ) {
+        throw new Error('Invalid backup data: expected JSON object.');
+    }
+    for ( const key of BOOLEAN_CONFIG_KEYS ) {
+        if ( targetConfig[key] !== undefined && typeof targetConfig[key] !== 'boolean' ) {
+            throw new Error(`Invalid backup data: "${key}" must be a boolean.`);
+        }
+    }
+    if ( targetConfig.rulesets !== undefined ) {
+        if (
+            Array.isArray(targetConfig.rulesets) === false ||
+            targetConfig.rulesets.every(e =>
+                typeof e === 'string' &&
+                e.length > 1 &&
+                (e.charCodeAt(0) === 0x2B /* '+' */ || e.charCodeAt(0) === 0x2D /* '-' */)
+            ) === false
+        ) {
+            throw new Error('Invalid backup data: "rulesets" must be an array of +id/-id strings.');
+        }
+    }
+    if ( targetConfig.filteringModes !== undefined ) {
+        const modes = targetConfig.filteringModes;
+        if ( modes === null || typeof modes !== 'object' || Array.isArray(modes) ) {
+            throw new Error('Invalid backup data: "filteringModes" must be an object.');
+        }
+        for ( const [ key, value ] of Object.entries(modes) ) {
+            if ( VALID_FILTERING_MODES.has(key) === false ) {
+                throw new Error(`Invalid backup data: unknown filtering mode "${key}".`);
+            }
+            if ( isStringArray(value) === false ) {
+                throw new Error(`Invalid backup data: "filteringModes.${key}" must be a string array.`);
+            }
+        }
+    }
+    for ( const key of STRING_ARRAY_KEYS ) {
+        if ( targetConfig[key] !== undefined && isStringArray(targetConfig[key]) === false ) {
+            throw new Error(`Invalid backup data: "${key}" must be a string array.`);
+        }
+    }
+    if ( targetConfig.customFilters !== undefined ) {
+        if (
+            Array.isArray(targetConfig.customFilters) === false ||
+            targetConfig.customFilters.every(entry =>
+                Array.isArray(entry) &&
+                entry.length === 2 &&
+                typeof entry[0] === 'string' &&
+                isStringArray(entry[1])
+            ) === false
+        ) {
+            throw new Error('Invalid backup data: "customFilters" has invalid entries.');
+        }
+    }
+    return true;
+}
+
 export async function restoreFromObject(targetConfig) {
+    validateBackupObject(targetConfig);
     const defaultConfig = await sendMessage({ what: 'getDefaultConfig' });
 
     await sendMessage({
@@ -117,7 +200,7 @@ export async function restoreFromObject(targetConfig) {
         state: targetConfig.popupBlockMode ?? defaultConfig.popupBlockMode
     });
 
-    const enabledRulesets = defaultConfig.rulesets;
+    const enabledRulesets = defaultConfig.rulesets.slice();
     for ( const entry of targetConfig.rulesets || [] ) {
         const id = entry.slice(1);
         if ( entry.startsWith('+') ) {
@@ -131,7 +214,7 @@ export async function restoreFromObject(targetConfig) {
     }
     const importedLists = await getImportedLists();
     const importedListIds = importedLists.map(a => a.id);
-    const reImport = /^[a-z-]+:\/\//;
+    const reImport = /^https?:\/\/\S+/;
     const importedListsToAdd = enabledRulesets.filter(a =>
         reImport.test(a) && importedListIds.includes(a) === false
     );

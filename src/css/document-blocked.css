@@ -80,13 +80,14 @@ a {
     display: block;
     max-height: 3lh;
     overflow-y: auto;
+    padding-inline-end: 2.2em;
     }
 :root.mobile #theURL > p > span:first-of-type {
     max-height: 3lh;
     }
 #theURL #toggleParse {
     background-color: transparent;
-    top: 100%;
+    top: 50%;
     box-sizing: border-box;
     color: var(--ink-3);
         fill: var(--ink-3);
@@ -94,7 +95,7 @@ a {
     font-size: 1.2rem;
     padding: var(--default-gap-xxsmall);
     position: absolute;
-    transform: translate(0, -50%);
+    transform: translateY(-50%);
     }
 #theURL:not(.collapsed) #toggleParse > span:first-of-type {
     display: none;
@@ -109,7 +110,7 @@ body[dir="rtl"] #toggleParse {
     left: 0;
     }
 #theURL > p:hover #toggleParse {
-    transform: translate(0, -50%) scale(1.15);
+    transform: translateY(-50%) scale(1.15);
     }
 #parsed {
     background-color: var(--surface-1);

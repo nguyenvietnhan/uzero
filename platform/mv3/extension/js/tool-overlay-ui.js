@@ -51,7 +51,7 @@ export const toolOverlay = {
                 this.onMessage(ev.data || {});
             };
             toolOverlay.port.onmessageerror = ( ) => {
-                this.onmessage({ what: 'stopTool' });
+                this.onmessage({ what: 'quitTool' });
             };
             this.moveable = qs$('aside:has(#move)');
             if ( this.moveable !== null ) {

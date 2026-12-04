@@ -60,11 +60,11 @@ const fetchStorageUsed = async function() {
     }
     const units = ' ' + i18n$('genericBytes');
     elem.title = result.max.toLocaleString() + units;
-    const total = (result.total / result.max * 100).toFixed(1);
+    const total = result.max > 0 ? (result.total / result.max * 100).toFixed(1) : '0.0';
     elem = elem.firstElementChild;
     elem.style.width = `${total}%`;
     elem.title = result.total.toLocaleString() + units;
-    const used = (result.used / result.total * 100).toFixed(1);
+    const used = result.total > 0 ? (result.used / result.total * 100).toFixed(1) : '0.0';
     elem = elem.firstElementChild;
     elem.style.width = `${used}%`;
     elem.title = result.used.toLocaleString() + units;
@@ -107,7 +107,7 @@ const fetchCloudData = async function() {
     const time = new Date(entry.tstamp);
     info.textContent =
         entry.source + '\n' +
-        time.toLocaleString('fullwide', timeOptions);
+        time.toLocaleString(undefined, timeOptions);
 };
 
 /******************************************************************************/

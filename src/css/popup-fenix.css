@@ -868,13 +868,16 @@ body.godMode #actionSelector > #dynaAllow {
 :root body[data-ui~="+no-popups"] #no-popups {
     display: flex;
     }
-:root.mobile [href="logger-ui.html#_"],
-:root body[data-ui~="-logger"] [href="logger-ui.html#_"] {
+:root.mobile #uzeroHeader [href="logger-ui.html#_"],
+:root body[data-ui~="-logger"] #uzeroHeader [href="logger-ui.html#_"] {
     display: none;
     }
-:root:not(.mobile) [href="logger-ui.html#_"],
-:root body[data-ui~="+logger"] [href="logger-ui.html#_"] {
-    display: flex;
+:root:not(.mobile) #uzeroHeader [href="logger-ui.html#_"],
+:root body[data-ui~="+logger"] #uzeroHeader [href="logger-ui.html#_"] {
+    display: inline-flex;
+    }
+#basicTools:not(:has(.canPick)) {
+    display: none;
     }
 body:not([data-more*="a"]) [data-more="a"],
 body:not([data-more*="b"]) [data-more="b"],
@@ -889,15 +892,6 @@ body:not([data-more*="f"]) [data-more="f"] {
     padding-bottom: 0 !important;
     padding-top: 0 !important;
     visibility: hidden;
-    }
-body[data-more*="d"] hr[data-more="a"] {
-    display: none;
-    }
-body[data-more*="c"] hr[data-more="f"] {
-    display: none;
-    }
-body[data-more*="c"]:not([data-more*="f"]) hr[data-more="g"] {
-    display: none;
     }
 body:not([data-more*="e"]) [data-more="e"] {
     display: none;

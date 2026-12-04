@@ -181,6 +181,7 @@ function updateSlider(i) {
     sliderPartsPos = i;
     dom.cl.remove('#candidateFilters [data-part]', 'on');
     const parts = sliderParts[i];
+    if ( Array.isArray(parts) === false ) { return; }
     for ( const address of parts ) {
         dom.cl.add(`#candidateFilters [data-part="${address}"]`, 'on');
     }
@@ -194,6 +195,7 @@ function updateSlider(i) {
 function updateElementCount(details) {
     const { count, error } = details;
     const span = qs$('#resultsetCount');
+    const hasFilterText = qs$('textarea').value.trim() !== '';
     if ( error ) {
         span.textContent = 'Error';
         span.setAttribute('title', error);
@@ -201,7 +203,7 @@ function updateElementCount(details) {
     } else {
         span.textContent = count;
         span.removeAttribute('title');
-        dom.attr('#create', 'disabled', null);
+        dom.attr('#create', 'disabled', hasFilterText ? null : '');
     }
     updatePreview();
 }

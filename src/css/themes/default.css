@@ -151,43 +151,14 @@
 }
 
 /*
- * Surface hierarchy (Light default: pure white + zinc-50/100; Dark: zinc-950/900/800)
+ * Surface & Component Tokens — Light Mode Default (VeloShot Monochrome Zinc Precision)
  */
-@media (prefers-color-scheme: light) {
-    :root {
-        --surface-0-rgb: 255 255 255;
-        --surface-1: #ffffff;
-        --surface-2: #fafafa;
-        --surface-3: #f4f4f5;
-    }
-}
-@media (prefers-color-scheme: dark) {
-    :root {
-        --surface-0-rgb: 18 18 21;
-        --surface-1: #121215;
-        --surface-2: #18181b;
-        --surface-3: #27272a;
-    }
-}
-
-:root.light {
+:root {
     --surface-0-rgb: 255 255 255;
     --surface-1: #ffffff;
     --surface-2: #fafafa;
     --surface-3: #f4f4f5;
-}
 
-:root.dark {
-    --surface-0-rgb: 18 18 21;
-    --surface-1: #121215;
-    --surface-2: #18181b;
-    --surface-3: #27272a;
-}
-
-/*
- * Component Tokens — Light Mode (VeloShot Monochrome Zinc Precision)
- */
-:root {
     --ubo-red: #dc2626;
 
     --elevation-up-surface: #18181b;
@@ -210,6 +181,7 @@
     --accent-ink-3: var(--ink-1);
     --accent-surface-1: #18181b;
     --segmented-track: rgb(228 228 231 / 80%); /* zinc-200/80 exact VeloShot track */
+    --segmented-pill-surface: #ffffff;
     --segmented-pill-shadow: 0 1px 2px rgb(0 0 0 / 6%);
     --dashboard-canvas: #f4f4f5; /* zinc-100 matching VeloShot Viewer canvas */
     --card-shadow: 0 1px 2px rgb(0 0 0 / 4%);
@@ -293,10 +265,115 @@
     --logger-scriptlet-surface: rgb(var(--yellow-30) / 40%);
 }
 
+:root.light {
+    --surface-0-rgb: 255 255 255;
+    --surface-1: #ffffff;
+    --surface-2: #fafafa;
+    --surface-3: #f4f4f5;
+}
+
 /*
  * Component Tokens — Dark Mode (Harmonized Zinc-950 Precision Dark)
+ * Applied both to explicit :root.dark and OS dark preference before JS theme init (prevents FOUC).
  */
+@media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+        --surface-0-rgb: 18 18 21;
+        --surface-1: #121215;
+        --surface-2: #18181b;
+        --surface-3: #27272a;
+
+        --elevation-down-surface: #09090b;
+        --elevation-down1-opacity: 18%;
+        --elevation-down2-opacity: 32%;
+        --elevation-up-surface: #fafafa;
+        --elevation-up1-opacity: 8%;
+        --elevation-up2-opacity: 14%;
+
+        --ink-rgb: 250 250 250; /* #fafafa zinc-50 */
+        --ink-0: #ffffff;
+        --ink-100: #09090b;
+
+        --border-1: #27272a; /* zinc-800 */
+        --border-2: #3f3f46; /* zinc-700 */
+        --border-3: #52525b; /* zinc-600 */
+        --border-4: #71717a; /* zinc-500 */
+
+        --accent-surface-1: #fafafa;
+        --accent-ink-1: #18181b;
+        --segmented-track: #18181b;
+        --segmented-pill-surface: #3f3f46;
+        --segmented-pill-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+        --dashboard-canvas: #09090b;
+        --card-shadow: 0 1px 2px rgb(0 0 0 / 28%);
+
+        --link-ink: #38bdf8;
+        --link-hover-ink: #7dd3fc;
+
+        --button-surface-rgb: 24 24 27;
+        --button-border-color: #27272a;
+        --button-hover-surface: #27272a;
+        --button-hover-border: #3f3f46;
+        --button-preferred-hover-surface: #e4e4e7;
+
+        --dashboard-tab-active-ink-rgb: 250 250 250;
+        --dashboard-tab-focus-surface-rgb: 39 39 42;
+        --dashboard-highlight-surface-rgb: 39 39 42;
+
+        --popup-cell-cname-ink: #38bdf8;
+        --popup-cell-label-mixed-surface: #f59e0b;
+        --popup-icon-x-ink: rgb(var(--red-40));
+        --popup-power-ink-rgb: 250 250 250;
+
+        --cloud-total-used-surface: rgb(var(--primary-50) / 22%);
+        --cloud-used-surface: rgb(var(--primary-60));
+
+        --error-surface: #f87171;
+
+        --cm-active-line: #18181b;
+        --cm-cursor: #fafafa;
+        --cm-gutter-surface: #09090b;
+        --cm-merge-copy-ink: rgb(var(--primary-60));
+        --cm-foldmarker-ink: rgb(var(--primary-60));
+        --cm-matchingbracket: rgb(var(--green-40) / 35%);
+        --cm-negative: #f87171;
+        --cm-positive: #4ade80;
+        --cm-selection-surface: #3f3f46;
+        --cm-selection-focused-surface: rgb(var(--primary-30));
+        --cm-searching-ink: #09090b;
+        --cm-searching-surface: #fde047cc;
+
+        --sf-comment-ink: var(--ink-3);
+        --sf-def-ink: #38bdf8;
+        --sf-error-ink: #f87171;
+        --sf-error-surface: rgb(239 68 68 / 20%);
+        --sf-keyword-ink: #c084fc;
+        --sf-tag-ink: #4ade80;
+        --sf-value-ink: #fb923c;
+        --sf-variable-ink: var(--ink-1);
+        --sf-warning-ink: #facc15;
+        --sf-warning-surface: rgb(250 204 21 / 18%);
+
+        --df-noop-ink: var(--ink-3);
+
+        --logger-modified-surface: rgb(var(--primary-50) / 18%);
+        --logger-redirected-surface: rgb(var(--yellow-50) / 18%);
+        --logger-scriptlet-surface: rgb(var(--yellow-40) / 22%);
+
+        --info1-ink-rgb: 56 189 248;
+        --info2-ink-rgb: 251 191 36;
+        --info3-ink-rgb: 248 113 113;
+
+        color-scheme: dark light;
+    }
+}
+
 :root.dark {
+    --surface-0-rgb: 18 18 21;
+    --surface-1: #121215;
+    --surface-2: #18181b;
+    --surface-3: #27272a;
+
     --elevation-down-surface: #09090b;
     --elevation-down1-opacity: 18%;
     --elevation-down2-opacity: 32%;
@@ -316,7 +393,8 @@
     /* Inverted monochrome accent in dark mode */
     --accent-surface-1: #fafafa;
     --accent-ink-1: #18181b;
-    --segmented-track: #27272a;
+    --segmented-track: #18181b;
+    --segmented-pill-surface: #3f3f46;
     --segmented-pill-shadow: 0 1px 2px rgb(0 0 0 / 35%);
     --dashboard-canvas: #09090b; /* zinc-950 deep canvas */
     --card-shadow: 0 1px 2px rgb(0 0 0 / 28%);
@@ -488,6 +566,17 @@
     --popup-cell-noop-surface-rgb:       212 212 216;
 }
 
+@media (prefers-color-scheme: dark) {
+    :root:not(.light):not(.colorBlind) {
+        --popup-cell-allow-own-surface-rgb:   34 197  94;
+        --popup-cell-allow-surface-rgb:       22 101  52;
+        --popup-cell-block-own-surface-rgb:  239  68  68;
+        --popup-cell-block-surface-rgb:      153  27  27;
+        --popup-cell-noop-own-surface-rgb:   161 161 170;
+        --popup-cell-noop-surface-rgb:        63  63  70;
+    }
+}
+
 :root.dark:not(.colorBlind) {
     --popup-cell-allow-own-surface-rgb:   34 197  94;
     --popup-cell-allow-surface-rgb:       22 101  52;
@@ -515,6 +604,21 @@
     --popup-cell-allow-surface-rgb:     115  91  44;
     --popup-cell-block-surface-rgb:      53  95 154;
     --popup-cell-noop-surface-rgb:       63  63  70;
+}
+
+:root.accented {
+    --accent-surface-1: rgb(var(--primary-40));
+    --button-preferred-hover-surface: rgb(var(--primary-30));
+    --link-ink: rgb(var(--primary-40));
+    --link-hover-ink: rgb(var(--primary-30));
+    --popup-power-ink-rgb: var(--primary-40);
+}
+:root.dark.accented {
+    --accent-surface-1: rgb(var(--primary-60));
+    --button-preferred-hover-surface: rgb(var(--primary-70));
+    --link-ink: rgb(var(--primary-60));
+    --link-hover-ink: rgb(var(--primary-70));
+    --popup-power-ink-rgb: var(--primary-60);
 }
 
 :root.classic:not(.dark) {

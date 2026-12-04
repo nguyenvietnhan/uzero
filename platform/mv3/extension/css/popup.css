@@ -148,7 +148,21 @@ body.busy aside {
     display: flex;
 }
 
-body.nodata .needData {
+body.nodata .needData,
+body.nodata #filteringModeFooter {
+    display: none;
+}
+body.nodata #siteBar {
+    border-bottom: 0;
+}
+.toolError {
+    color: var(--sf-error-ink);
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 6px 14px 10px;
+}
+.toolError[hidden] {
     display: none;
 }
 
@@ -237,7 +251,6 @@ main:has(.filteringModeSlider[data-level="0"]) .localTools > *:is(#gotoPicker,#g
     cursor: default;
     font-size: 11px;
     font-weight: 500;
-    text-transform: capitalize;
 }
 #filteringModeText .modeValue {
     font-size: 11px;
@@ -245,12 +258,10 @@ main:has(.filteringModeSlider[data-level="0"]) .localTools > *:is(#gotoPicker,#g
 }
 #filteringModeText .modeValue > span:first-of-type {
     color: var(--ink-1);
-    text-transform: capitalize;
 }
 #filteringModeText .modeValue > span:nth-of-type(2) {
     color: var(--ink-3);
     display: none;
-    text-transform: capitalize;
 }
 #filteringModeText .modeValue > span:nth-of-type(2):not(:empty) {
     display: inline;
@@ -263,6 +274,9 @@ main:has(.filteringModeSlider[data-level="0"]) .localTools > *:is(#gotoPicker,#g
 }
 
 /* horizontally-constrained viewport */
+:root.portrait {
+    --filtering-mode-slider-width: 100%;
+}
 :root.portrait body {
     overflow-y: auto;
     width: 100%;

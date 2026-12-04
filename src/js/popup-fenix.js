@@ -594,8 +594,10 @@ const renderPopup = function() {
 
     const { isTrustedSite } = popupData;
 
+    const isOff = popupData.pageURL === '' || isTrustedSite;
     dom.cl.toggle(dom.body, 'advancedUser', popupData.advancedUserEnabled === true);
-    dom.cl.toggle(dom.body, 'off', popupData.pageURL === '' || isTrustedSite);
+    dom.cl.toggle(dom.body, 'off', isOff);
+    dom.attr('#switch', 'aria-checked', isOff ? 'false' : 'true');
     dom.cl.toggle(dom.body, 'needSave', popupData.matrixIsDirty === true);
 
     // The hostname information below the power switch
@@ -870,11 +872,13 @@ const renderPopupLazy = (( ) => {
 
 const toggleTrustSwitch = function(ev) {
     if ( !popupData || !popupData.pageURL ) { return; }
+    const isOff = dom.cl.toggle(dom.body, 'off');
+    dom.attr('#switch', 'aria-checked', isOff ? 'false' : 'true');
     messaging.send('popupPanel', {
         what: 'toggleTrustedStatus',
         url: popupData.pageURL,
         scope: ev.ctrlKey || ev.metaKey ? 'page' : '',
-        state: dom.cl.toggle(dom.body, 'off'),
+        state: isOff,
         tabId: popupData.tabId,
     });
     renderTooltips('#switch');
@@ -1540,5 +1544,12 @@ dom.on('.hnSwitch', 'click', ev => { toggleHostnameSwitch(ev); });
 dom.on('#saveRules', 'click', saveFirewallRules);
 dom.on('#revertRules', 'click', ( ) => { revertFirewallRules(); });
 dom.on('a[href]', 'click', gotoURL);
+dom.on(document, 'keydown', ev => {
+    if ( ev.key !== 'Enter' && ev.key !== ' ' ) { return; }
+    const target = ev.target?.closest?.('[role="button"], [role="switch"]');
+    if ( target === null || target === undefined ) { return; }
+    ev.preventDefault();
+    target.click();
+});
 
 /******************************************************************************/

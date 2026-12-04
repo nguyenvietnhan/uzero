@@ -288,6 +288,11 @@ export class FilterEditor {
         this.lastSavedText = text;
         cm6.resetUndoRedo(this.view);
         this.renderToolPanel();
+        self.addEventListener('beforeunload', ev => {
+            if ( this.contentChanged() ) {
+                ev.preventDefault();
+            }
+        });
     }
 
     getContent() {

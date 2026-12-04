@@ -282,14 +282,10 @@ previewSelector.css = '';
 
 /******************************************************************************/
 
-const previewProceduralFiltererAPI = new self.ProceduralFiltererAPI(); 
-
-/******************************************************************************/
-
 function onMessage(msg) {
     switch ( msg.what ) {
     case 'quitTool':
-        previewProceduralFiltererAPI.reset();
+        previewSelector('');
         break;
     case 'startCustomFilters':
         return ubolOverlay.sendMessage({ what: 'startCustomFilters' });

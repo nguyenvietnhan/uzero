@@ -680,14 +680,21 @@ onBroadcast(msg => {
 
 /******************************************************************************/
 
+const UZERO_DEFAULT_LISTS = new Set([
+    'easylist-newsletters',
+    'ublock-annoyances',
+    'VIE-1',
+]);
+
 µb.autoSelectRegionalFilterLists = function(lists) {
     const selectedListKeys = [ this.userFiltersPath ];
     for ( const key in lists ) {
         if ( Object.hasOwn(lists, key) === false ) { continue; }
         const list = lists[key];
         if ( list.content !== 'filters' ) { continue; }
-        if ( list.off !== true ) {
+        if ( list.off !== true || UZERO_DEFAULT_LISTS.has(key) ) {
             selectedListKeys.push(key);
+            list.off = false;
             continue;
         }
         if ( this.listMatchesEnvironment(list) ) {

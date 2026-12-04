@@ -20,7 +20,7 @@
 */
 
 import { browser, runtime, sendMessage } from './ext.js';
-import { dom, qs$ } from './dom.js';
+import { dom, qs$, qsa$ } from './dom.js';
 import { i18n$ } from './i18n.js';
 import punycode from './punycode.js';
 
@@ -45,6 +45,11 @@ const BLOCKING_MODE_MAX = 3;
 async function setFilteringMode(level, commit = false) {
     const modeSlider = qs$('.filteringModeSlider');
     modeSlider.dataset.level = level;
+    for ( const span of qsa$('.filteringModeSlider span[data-level]') ) {
+        const isSelected = parseInt(span.dataset.level, 10) === level;
+        dom.attr(span, 'aria-checked', isSelected ? 'true' : 'false');
+        dom.attr(span, 'tabindex', isSelected ? '0' : '-1');
+    }
     if ( qs$('.filteringModeSlider.moving') === null ) {
         dom.text(
             '#filteringModeText .modeValue > span:nth-of-type(1)',
@@ -74,10 +79,14 @@ async function commitFilteringMode() {
                 afterLevel,
             });
         }
+        const isIP = RE_IPV4.test(targetHostname) || targetHostname.includes(':');
+        const originPattern = isIP
+            ? `*://${targetHostname}/*`
+            : `*://*.${targetHostname}/*`;
         let granted = false;
         try {
             granted = await browser.permissions.request({
-                origins: [ `*://*.${targetHostname}/*` ],
+                origins: [ originPattern ],
             });
         } catch {
         }
@@ -95,6 +104,9 @@ async function commitFilteringMode() {
         hostname: targetHostname,
         level: afterLevel,
     });
+    if ( typeof actualLevel === 'number' ) {
+        popupPanelData.level = actualLevel;
+    }
     if ( actualLevel !== afterLevel ) {
         setFilteringMode(actualLevel);
     }
@@ -120,7 +132,7 @@ async function commitFilteringMode() {
     const move = ( ) => {
         timer = undefined;
         const l1 = Math.min(Math.max(l0 + mx1 - mx0, 0), lMax);
-        let level = Math.floor(l1 * BLOCKING_MODE_MAX / lMax);
+        let level = Math.round(l1 * BLOCKING_MODE_MAX / lMax);
         if ( qs$('body[dir="rtl"]') !== null ) {
             level = BLOCKING_MODE_MAX - level;
         }
@@ -167,7 +179,7 @@ async function commitFilteringMode() {
         mx0 = ev.pageX;
         const buttonRect = modeButton.getBoundingClientRect();
         const sliderRect = modeSlider.getBoundingClientRect();
-        l0 = buttonRect.left - sliderRect.left + buttonRect.width / 2;
+        l0 = buttonRect.left - sliderRect.left;
         lMax = sliderRect.width - buttonRect.width;
         dom.cl.add(modeSlider, 'moving');
         self.addEventListener('mousemove', moveAsync, { capture: true });
@@ -193,6 +205,47 @@ dom.on(
     }
 );
 
+dom.on('.filteringModeSlider', 'keydown', ev => {
+    if ( dom.cl.has(dom.body, 'nodata') ) { return; }
+    if ( dom.body.dataset.forbid?.includes('filteringMode') ) { return; }
+    const isRTL = qs$('body[dir="rtl"]') !== null;
+    const modeSlider = qs$('.filteringModeSlider');
+    const current = parseInt(modeSlider.dataset.level, 10) || 0;
+    let next = current;
+    switch ( ev.key ) {
+    case 'ArrowLeft':
+        next = isRTL ? current + 1 : current - 1;
+        break;
+    case 'ArrowRight':
+        next = isRTL ? current - 1 : current + 1;
+        break;
+    case 'Home':
+        next = 0;
+        break;
+    case 'End':
+        next = BLOCKING_MODE_MAX;
+        break;
+    case 'Enter':
+    case ' ': {
+        const targetLevel = parseInt(ev.target?.dataset?.level, 10);
+        if ( Number.isNaN(targetLevel) ) { return; }
+        ev.preventDefault();
+        modeSlider.dataset.levelBefore = modeSlider.dataset.level;
+        setFilteringMode(targetLevel, true);
+        return;
+    }
+    default:
+        return;
+    }
+    ev.preventDefault();
+    next = Math.min(Math.max(next, 0), BLOCKING_MODE_MAX);
+    if ( next === current ) { return; }
+    modeSlider.dataset.levelBefore = modeSlider.dataset.level;
+    const nextSpan = qs$(`.filteringModeSlider span[data-level="${next}"]`);
+    nextSpan?.focus();
+    setFilteringMode(next, true);
+});
+
 if ( dom.cl.has(dom.html, 'mobile') === false ) {
     dom.on('.filteringModeSlider',
         'mouseenter',
@@ -217,9 +270,39 @@ if ( dom.cl.has(dom.html, 'mobile') === false ) {
 
 /******************************************************************************/
 
-dom.on('#gotoMatchedRules', 'click', ev => {
-    if ( ev.isTrusted !== true ) { return; }
-    if ( ev.button !== 0 ) { return; }
+function onToolActivate(selector, handler) {
+    dom.on(selector, 'click', ev => {
+        if ( ev.button !== 0 ) { return; }
+        handler(ev);
+    });
+    dom.on(selector, 'keydown', ev => {
+        if ( ev.key !== 'Enter' && ev.key !== ' ' ) { return; }
+        ev.preventDefault();
+        handler(ev);
+    });
+}
+
+async function runTabScript(files) {
+    if ( browser.scripting === undefined ) { return; }
+    try {
+        await browser.scripting.executeScript({
+            files,
+            target: { tabId: currentTab.id },
+        });
+        self.close();
+    } catch {
+        const el = qs$('#toolError');
+        if ( el ) {
+            el.textContent = i18n$('popupToolRestricted') ||
+                'This tool cannot run on restricted browser pages.';
+            el.hidden = false;
+        }
+    }
+}
+
+/******************************************************************************/
+
+onToolActivate('#gotoMatchedRules', ( ) => {
     sendMessage({
         what: 'showMatchedRules',
         tabId: currentTab.id,
@@ -228,8 +311,7 @@ dom.on('#gotoMatchedRules', 'click', ev => {
 
 /******************************************************************************/
 
-dom.on('#gotoReport', 'click', ev => {
-    if ( ev.isTrusted !== true ) { return; }
+onToolActivate('#gotoReport', ( ) => {
     let url;
     try {
         url = new URL(currentTab.url);
@@ -248,54 +330,85 @@ dom.on('#gotoReport', 'click', ev => {
 
 /******************************************************************************/
 
-dom.on('#gotoDashboard', 'click', ev => {
-    if ( ev.isTrusted !== true ) { return; }
-    if ( ev.button !== 0 ) { return; }
+onToolActivate('#gotoDashboard', ( ) => {
     runtime.openOptionsPage();
 });
 
 /******************************************************************************/
 
-dom.on('#gotoZapper', 'click', ( ) => {
-    if ( browser.scripting === undefined ) { return; }
-    browser.scripting.executeScript({
-        files: [ '/js/scripting/tool-overlay.js', '/js/scripting/zapper.js' ],
-        target: { tabId: currentTab.id },
-    });
-    self.close();
+onToolActivate('#gotoZapper', ( ) => {
+    runTabScript([ '/js/scripting/tool-overlay.js', '/js/scripting/zapper.js' ]);
 });
 
 /******************************************************************************/
 
-dom.on('#gotoPicker', 'click', ( ) => {
-    if ( browser.scripting === undefined ) { return; }
-    browser.scripting.executeScript({
-        files: [
-            '/js/scripting/css-procedural-api.js',
-            '/js/scripting/tool-overlay.js',
-            '/js/scripting/picker.js',
-        ],
-        target: { tabId: currentTab.id },
-    });
-    self.close();
+onToolActivate('#gotoPicker', ( ) => {
+    runTabScript([
+        '/js/scripting/css-procedural-api.js',
+        '/js/scripting/tool-overlay.js',
+        '/js/scripting/picker.js',
+    ]);
 });
 
 /******************************************************************************/
 
-dom.on('#gotoUnpicker', 'click', ( ) => {
-    if ( browser.scripting === undefined ) { return; }
-    browser.scripting.executeScript({
-        files: [
-            '/js/scripting/css-procedural-api.js',
-            '/js/scripting/tool-overlay.js',
-            '/js/scripting/unpicker.js',
-        ],
-        target: { tabId: currentTab.id },
-    });
-    self.close();
+onToolActivate('#gotoUnpicker', ( ) => {
+    runTabScript([
+        '/js/scripting/css-procedural-api.js',
+        '/js/scripting/tool-overlay.js',
+        '/js/scripting/unpicker.js',
+    ]);
 });
 
 /******************************************************************************/
+
+const MULTI_PART_SUFFIXES = new Set([
+    'ac.uk', 'co.uk', 'gov.uk', 'ltd.uk', 'me.uk', 'net.uk', 'org.uk', 'plc.uk', 'sch.uk',
+    'ac.vn', 'biz.vn', 'com.vn', 'edu.vn', 'gov.vn', 'health.vn', 'info.vn', 'int.vn', 'name.vn', 'net.vn', 'org.vn', 'pro.vn',
+    'asn.au', 'com.au', 'edu.au', 'gov.au', 'id.au', 'net.au', 'org.au',
+    'ac.jp', 'ad.jp', 'co.jp', 'ed.jp', 'go.jp', 'gr.jp', 'lg.jp', 'ne.jp', 'or.jp',
+    'ac.kr', 'co.kr', 'go.kr', 'ne.kr', 'or.kr', 're.kr',
+    'com.br', 'net.br', 'org.br', 'gov.br',
+    'com.cn', 'edu.cn', 'gov.cn', 'net.cn', 'org.cn',
+    'com.hk', 'edu.hk', 'gov.hk', 'net.hk', 'org.hk',
+    'com.mx', 'gob.mx', 'org.mx',
+    'com.my', 'edu.my', 'gov.my', 'net.my', 'org.my',
+    'co.in', 'firm.in', 'gen.in', 'ind.in', 'net.in', 'org.in',
+    'co.id', 'go.id', 'or.id', 'web.id',
+    'co.nz', 'govt.nz', 'net.nz', 'org.nz',
+    'com.ph', 'gov.ph', 'net.ph', 'org.ph',
+    'com.sg', 'edu.sg', 'gov.sg', 'net.sg', 'org.sg',
+    'ac.th', 'co.th', 'go.th', 'in.th', 'net.th', 'or.th',
+    'com.tr', 'gen.tr', 'gov.tr', 'net.tr', 'org.tr',
+    'com.tw', 'edu.tw', 'gov.tw', 'idv.tw', 'net.tw', 'org.tw',
+    'co.za', 'gov.za', 'net.za', 'org.za',
+]);
+
+const RE_IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
+function splitHostname(hn) {
+    if (
+        typeof hn !== 'string' ||
+        hn === '' ||
+        RE_IPV4.test(hn) ||
+        hn.includes(':')
+    ) {
+        return [ '', hn || '' ];
+    }
+    const parts = hn.split('.');
+    if ( parts.length <= 2 ) {
+        return [ '', hn ];
+    }
+    const tail2 = `${parts.at(-2)}.${parts.at(-1)}`;
+    const domCount = MULTI_PART_SUFFIXES.has(tail2) && parts.length >= 3 ? 3 : 2;
+    if ( parts.length <= domCount ) {
+        return [ '', hn ];
+    }
+    return [
+        `${parts.slice(0, -domCount).join('.')}.`,
+        parts.slice(-domCount).join('.'),
+    ];
+}
 
 async function init() {
     const [ tab ] = await browser.tabs.query({
@@ -333,14 +446,11 @@ async function init() {
 
     {
         const hn = punycode.toUnicode(tabURL.hostname);
-        const parts = hn.split('.');
+        const [ subPart, domPart ] = splitHostname(hn);
         const [ elemSub, elemDom ] = qs$('#hostname').children;
-        if ( elemSub && elemDom && parts.length > 2 ) {
-            dom.text(elemSub, `${parts.slice(0, -2).join('.')}.`);
-            dom.text(elemDom, parts.slice(-2).join('.'));
-        } else if ( elemSub && elemDom ) {
-            dom.text(elemSub, '');
-            dom.text(elemDom, hn);
+        if ( elemSub && elemDom ) {
+            dom.text(elemSub, subPart);
+            dom.text(elemDom, domPart);
         } else {
             dom.text('#hostname', hn);
         }

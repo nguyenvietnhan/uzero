@@ -116,8 +116,11 @@ function populateFilters(selectors) {
         row.dataset.selector = selector;
         let text = selector;
         if ( selector.startsWith('{') ) {
-            const o = JSON.parse(selector);
-            text = o.raw;
+            try {
+                const o = JSON.parse(selector);
+                text = o.raw || selector;
+            } catch {
+            }
         }
         qs$(row, '.selector').textContent = text;
         container.append(fragment);
@@ -127,6 +130,13 @@ function populateFilters(selectors) {
 }
 
 /******************************************************************************/
+
+function onKeyPressed(ev) {
+    if ( ev.key !== 'Escape' && ev.which !== 27 ) { return; }
+    ev.stopPropagation();
+    ev.preventDefault();
+    quitUnpicker();
+}
 
 async function startUnpicker() {
     const selectors = await toolOverlay.sendMessage({
@@ -139,6 +149,7 @@ async function startUnpicker() {
     await toolOverlay.postMessage({ what: 'terminateCustomFilters' });
     await toolOverlay.postMessage({ what: 'startTool' });
     populateFilters(selectors);
+    self.addEventListener('keydown', onKeyPressed, true);
     dom.on('#minimize', 'click', onMinimizeClicked);
     dom.on('#customFilters', 'click', onFilterClicked);
     dom.on('#quit', 'click', quitUnpicker);
@@ -147,6 +158,7 @@ async function startUnpicker() {
 /******************************************************************************/
 
 async function quitUnpicker() {
+    self.removeEventListener('keydown', onKeyPressed, true);
     await toolOverlay.postMessage({ what: 'startCustomFilters' });
     toolOverlay.stop();
 }
@@ -157,6 +169,9 @@ function onMessage(msg) {
     switch ( msg.what ) {
     case 'startTool':
         startUnpicker();
+        break;
+    case 'quitTool':
+        quitUnpicker();
         break;
     default:
         break;

@@ -31,6 +31,7 @@ if ( ubolOverlay.file === '/unpicker-ui.html' ) { return; }
 
 function onMessage(msg) {
     switch ( msg.what ) {
+    case 'quitTool':
     case 'startCustomFilters':
         return ubolOverlay.sendMessage({ what: 'startCustomFilters' });
     case 'terminateCustomFilters':

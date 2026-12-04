@@ -132,7 +132,7 @@ cp platform/mv3/extension/lib/codemirror/codemirror-ubol/LICENSE \
     "$UBOL_DIR"/lib/codemirror/codemirror-quickstart.LICENSE
 mkdir -p "$UBOL_DIR"/lib/csstree
 cp "$UBO_DIR"/src/lib/csstree/* "$UBOL_DIR"/lib/csstree/
-cp platform/mv3/extension/lib/s14e-serializer/s14e-serializer.js \
+cp "$UBO_DIR"/src/js/s14e-serializer.js \
     "$UBOL_DIR"/lib/
 
 echo "*** uBOLite.mv3: Generating rulesets"
@@ -189,9 +189,9 @@ if [ "$KEEP_DEBUG" != "1" ]; then
 fi
 
 # Local build
-if [ -z "$TAGNAME" ]; then
+if [ -z "$TAGNAME" ] && [ "$RELEASE" != "1" ]; then
     TAGNAME="$(node -e 'const fs=require("fs");const p=process.argv[1];const m=JSON.parse(fs.readFileSync(p,"utf8"));m.permissions=[...(m.permissions||[]),"declarativeNetRequestFeedback"];if(process.argv[2]==="firefox"&&m.browser_specific_settings?.gecko){m.browser_specific_settings.gecko.id="uBOLite.dev@raymondhill.net";}fs.writeFileSync(p,JSON.stringify(m,null,2)+"\n");console.log(m.version);' "$UBOL_DIR/manifest.json" "$PLATFORM")"
-else
+elif [ -n "$TAGNAME" ]; then
     node -e 'const fs=require("fs");const p=process.argv[1];const m=JSON.parse(fs.readFileSync(p,"utf8"));m.version=process.argv[2];fs.writeFileSync(p,JSON.stringify(m,null,2)+"\n");' "$UBOL_DIR/manifest.json" "$TAGNAME"
 fi
 

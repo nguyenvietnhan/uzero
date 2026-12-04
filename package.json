@@ -1,27 +1,29 @@
 {
-  "name": "uBlock",
+  "name": "uzero",
   "version": "1.0.0",
-  "description": "npm dev tools",
+  "description": "uZero — Precision content blocker built on uBlock Origin",
   "type": "module",
   "scripts": {
-    "lint": "eslint --no-warn-ignored --ignore-pattern \"**/lib/\" --ignore-pattern \"**/npm/\" -- \"./src/js/*.js\" \"./src/js/**/*.js\" \"./**/*.json\" \"./platform/**/*.js\"",
+    "lint": "eslint --no-warn-ignored --ignore-pattern \"**/lib/\" --ignore-pattern \"**/npm/\" -- \"./src/js/*.js\" \"./src/js/**/*.js\" \"./**/*.json\" \"./platform/**/*.js\" \"./tools/uzero-cli.mjs\" \"./tools/make-firefox-meta.mjs\" \"./tests/*.mjs\"",
     "test": "node --test tests/uzero-regression.test.mjs",
     "build:firefox": "node tools/uzero-cli.mjs build:firefox",
     "refresh:firefox": "node tools/uzero-cli.mjs refresh:firefox",
     "build:mv3": "node tools/uzero-cli.mjs build:mv3",
+    "build:mv3:release": "node tools/uzero-cli.mjs build:mv3:release",
+    "build:edge": "node tools/uzero-cli.mjs build:edge",
     "refresh:mv3": "node tools/uzero-cli.mjs refresh:mv3",
     "build:dig": "node tools/uzero-cli.mjs build:dig"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gorhill/uBlock.git"
+    "url": "git+https://github.com/nguyenvietnhan/uzero.git"
   },
-  "author": "Raymond Hill",
+  "author": "Raymond Hill & contributors (uZero fork)",
   "license": "GPLv3",
   "bugs": {
-    "url": "https://github.com/gorhill/uBlock/issues"
+    "url": "https://github.com/nguyenvietnhan/uzero/issues"
   },
-  "homepage": "https://github.com/gorhill/uBlock#readme",
+  "homepage": "https://github.com/nguyenvietnhan/uzero#readme",
   "engines": {
     "node": ">=22",
     "npm": ">=11"

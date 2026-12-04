@@ -50,6 +50,7 @@ export class ModeEditor {
     off() {
         if ( this.bc === null ) { return; }
         this.bc.onmessage = null;
+        this.bc.close();
         this.bc = null;
     }
 

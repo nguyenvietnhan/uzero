@@ -21,6 +21,7 @@
 
 import { browser, sendMessage } from './ext.js';
 import { dom, qs$, qsa$ } from './dom.js';
+import { i18n$ } from './i18n.js';
 import { nodeFromTemplate } from './dashboard.js';
 import punycode from './punycode.js';
 
@@ -526,11 +527,22 @@ async function importFromText(text) {
 
 /******************************************************************************/
 
-function importFromTextarea() {
-    dom.prop('section[data-pane="filters"] details', 'open', false);
+async function importFromTextarea() {
     const textarea = qs$('section[data-pane="filters"] .importFromText textarea');
-    importFromText(textarea.value);
-    textarea.value = '';
+    const errorElem = qs$('#filtersImportError');
+    if ( errorElem ) {
+        errorElem.textContent = '';
+        errorElem.hidden = true;
+    }
+    const ok = await importFromText(textarea.value);
+    if ( ok ) {
+        textarea.value = '';
+        dom.prop('section[data-pane="filters"] details', 'open', false);
+    } else if ( errorElem ) {
+        errorElem.textContent = i18n$('customFiltersImportNoValid') ||
+            'No valid cosmetic filters found (network rules belong in the Sandbox editor below).';
+        errorElem.hidden = false;
+    }
 }
 
 /******************************************************************************/
@@ -573,7 +585,7 @@ function exportToFile() {
     if ( text.length === 0 ) { return; }
     const a = document.createElement('a');
     a.href = `data:text/plain;charset=utf-8,${encodeURIComponent(text + '\n')}`;
-    dom.attr(a, 'download', 'my-ubol-filters.txt');
+    dom.attr(a, 'download', 'my-uzero-filters.txt');
     dom.attr(a, 'type', 'text/plain');
     a.click();
     dom.prop('section[data-pane="filters"] details', 'open', false);

@@ -23,7 +23,7 @@
             <h1>uZero</h1>
         </div>
         <div class="uzeroHeaderActions globalTools">
-            <span id="gotoMatchedRules" class="fa-icon tool" role="button" tabindex="0" title="Show matched rules">list-alt</span>
+            <span id="gotoMatchedRules" class="fa-icon tool" role="button" tabindex="0" data-i18n-title="popupTipMatchedRules">list-alt</span>
             <span id="gotoDashboard" class="fa-icon tool enabled" role="button" tabindex="0" data-i18n-title="popupTipDashboard">cogs</span>
         </div>
     </header>
@@ -51,6 +51,7 @@
             <span class="fa-icon">comment-alt</span>
             <span data-i18n="popupTipReport">_</span>
         </span>
+        <p id="toolError" class="toolError" role="status" hidden></p>
     </div>
 
     <!-- Zone 3: Flat Zinc-50 Footer with Segmented Control (matching VeloShot Popup.tsx) -->
@@ -61,10 +62,10 @@
         </div>
         <div class="filteringModeSlider needData" role="radiogroup">
             <div class="filteringModeButton"><div></div></div>
-            <span data-level="0" data-i18n="filteringMode0Short" aria-label="filteringMode0Name">_</span>
-            <span data-level="1" data-i18n="filteringMode1Short" aria-label="filteringMode1Name">_</span>
-            <span data-level="2" data-i18n="filteringMode2Short" aria-label="filteringMode2Name">_</span>
-            <span data-level="3" data-i18n="filteringMode3Short" aria-label="filteringMode3Name">_</span>
+            <span data-level="0" role="radio" aria-checked="false" tabindex="-1" data-i18n="filteringMode0Short" aria-label="filteringMode0Name">_</span>
+            <span data-level="1" role="radio" aria-checked="false" tabindex="-1" data-i18n="filteringMode1Short" aria-label="filteringMode1Name">_</span>
+            <span data-level="2" role="radio" aria-checked="false" tabindex="-1" data-i18n="filteringMode2Short" aria-label="filteringMode2Name">_</span>
+            <span data-level="3" role="radio" aria-checked="false" tabindex="-1" data-i18n="filteringMode3Short" aria-label="filteringMode3Name">_</span>
         </div>
     </footer>
 </main>

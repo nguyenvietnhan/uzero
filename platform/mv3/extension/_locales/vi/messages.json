@@ -108,7 +108,7 @@
     "description": "Placeholder text which describes the purpose of the textarea widget"
   },
   "customListImportUserScriptsInfo": {
-    "message": "Để áp dụng các bộ lọc trong danh sách đã nhập, bạn phải cấp cho uBO Lite quyền thực thi 'các tập lệnh người dùng'.",
+    "message": "Để áp dụng các bộ lọc trong danh sách đã nhập, bạn phải cấp cho uZero MV3 quyền thực thi 'các tập lệnh người dùng'.",
     "description": "A notice to inform user that the enforcement of some filters requires permission to execute 'user scripts'"
   },
   "customFiltersImportExportLabel": {
@@ -120,7 +120,7 @@
     "description": "Placeholder text which describes the purpose of the textarea widget"
   },
   "userScriptsInfo": {
-    "message": "Mở trang tiện ích mở rộng của trình duyệt (<code>chrome://extensions</code> trong Chrome hoặc <code>about:addons</code> trong Firefox), mở chi tiết <b>uBO Lite</b> và bật <b>Cho phép tập lệnh người dùng</b> (còn được gọi là “tập lệnh của bên thứ ba chưa được xác minh”).",
+    "message": "Mở trang tiện ích mở rộng của trình duyệt (<code>chrome://extensions</code> trong Chrome hoặc <code>about:addons</code> trong Firefox), mở chi tiết <b>uZero MV3</b> và bật <b>Cho phép tập lệnh người dùng</b> (còn được gọi là “tập lệnh của bên thứ ba chưa được xác minh”).",
     "description": "A notice to inform user on how to enable 'user scripts' permission"
   },
   "aboutChangelog": {
@@ -192,7 +192,7 @@
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option3": {
-    "message": "Phát hiện uBO Lite",
+    "message": "Phát hiện uZero MV3",
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option4": {
@@ -200,7 +200,7 @@
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option5": {
-    "message": "Trục trặc khi bật uBO Lite",
+    "message": "Trục trặc khi bật uZero MV3",
     "description": "An entry in the widget used to select the type of issue"
   },
   "supportS6Select1Option6": {
@@ -312,7 +312,7 @@
     "description": "Header for filter-creation section in the dashboard"
   },
   "sandboxEditorUserScriptsInfo": {
-    "message": "Để áp dụng các bộ lọc trong hộp thử nghiệm, bạn phải cấp cho uBO Lite quyền thực thi 'các tập lệnh người dùng'.",
+    "message": "Để áp dụng các bộ lọc trong hộp thử nghiệm, bạn phải cấp cho uZero MV3 quyền thực thi 'các tập lệnh người dùng'.",
     "description": "A notice to inform user that the enforcement of some filters requires permission to execute 'user scripts'"
   },
   "developerModeLabel": {
@@ -344,7 +344,7 @@
     "description": "Web page title for the strict-blocked page"
   },
   "strictblockSentence1": {
-    "message": "uBO Lite đã ngăn tải trang sau:",
+    "message": "uZero MV3 đã ngăn tải trang sau:",
     "description": "Sentence used in the strict-blocked page"
   },
   "strictblockReasonSentence1": {
@@ -478,5 +478,81 @@
   "unpickerUsage": {
     "message": "Chọn một bộ lọc bên dưới để đánh dấu các phần tử phù hợp trong trang web. Nhấp vào thùng rác để xóa bộ lọc.",
     "description": "Summary description on how to use the tool to remove custom filters"
+  },
+  "firstRunTitle": {
+    "message": "Chào mừng đến với uZero MV3",
+    "description": "Heading on first-run welcome banner in dashboard"
+  },
+  "firstRunDesc": {
+    "message": "Chế độ bảo vệ tối ưu và bộ lọc tiếng Việt (ABPVN) đã được bật mặc định. Dùng bảng bật lên trên thanh công cụ để điều chỉnh chế độ chặn cho từng trang bất kỳ lúc nào.",
+    "description": "Description on first-run welcome banner in dashboard"
+  },
+  "firstRunDismiss": {
+    "message": "Đã hiểu",
+    "description": "Button label to dismiss the first-run welcome banner"
+  },
+  "sandboxUndoTip": {
+    "message": "Hoàn tác",
+    "description": "Tooltip for undo button in sandbox filter editor"
+  },
+  "sandboxRedoTip": {
+    "message": "Làm lại",
+    "description": "Tooltip for redo button in sandbox filter editor"
+  },
+  "sandboxToggleCommentTip": {
+    "message": "Bật/tắt ghi chú",
+    "description": "Tooltip for toggle comment button in sandbox filter editor"
+  },
+  "developUnsavedConfirm": {
+    "message": "Hủy các thay đổi chưa lưu và chuyển trình chỉnh sửa?",
+    "description": "Confirmation prompt before switching editors with unsaved changes"
+  },
+  "importInvalidUrl": {
+    "message": "Vui lòng nhập URL danh sách bộ lọc HTTPS hợp lệ.",
+    "description": "Validation error when importing a non-HTTPS or malformed filter list URL"
+  },
+  "searchNoMatch": {
+    "message": "Không tìm thấy danh sách bộ lọc phù hợp.",
+    "description": "Empty state shown when filter list search matches no items"
+  },
+  "customFiltersImportNoValid": {
+    "message": "Không tìm thấy bộ lọc thẩm mỹ hợp lệ (quy tắc mạng thuộc trình chỉnh sửa Sandbox bên dưới).",
+    "description": "Validation error when importing custom filters with no valid cosmetic rules"
+  },
+  "popupToolRestricted": {
+    "message": "Không thể chạy công cụ này trên trang hạn chế của trình duyệt.",
+    "description": "Error banner in popup when zapper or picker cannot attach to a restricted page"
+  },
+  "backupSuccess": {
+    "message": "Đã sao lưu cài đặt.",
+    "description": "Status banner message after settings backup succeeds"
+  },
+  "restoreError": {
+    "message": "Không thể khôi phục cài đặt.",
+    "description": "Error banner message when restoring or loading settings fails"
+  },
+  "restoreFromFileConfirm": {
+    "message": "Tất cả cài đặt hiện tại sẽ bị thay thế bằng bản sao lưu này. Tiếp tục?",
+    "description": "Confirmation prompt before restoring settings from a JSON backup file"
+  },
+  "restoreSuccess": {
+    "message": "Đã khôi phục cài đặt thành công.",
+    "description": "Status banner message after settings restore or reset succeeds"
+  },
+  "matchedRulesPageName": {
+    "message": "Quy tắc đã khớp",
+    "description": "Title and heading for matched DNR rules viewer page"
+  },
+  "loggerReloadTip": {
+    "message": "Làm mới",
+    "description": "Refresh button label on matched rules page"
+  },
+  "matchedRulesEmpty": {
+    "message": "Chưa có quy tắc khai báo nào khớp trên thẻ này.",
+    "description": "Empty state message on matched rules page"
+  },
+  "popupTipMatchedRules": {
+    "message": "Xem các quy tắc đã khớp cho thẻ này",
+    "description": "Tooltip for matched rules button in popup"
   }
 }

@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "uBlock Origin Lite",
+    "message": "uZero MV3",
     "description": "extension name."
   },
   "extShortDesc": {
@@ -12,7 +12,7 @@
     "description": "Appears aside each filter list in the _3rd-party filters_ pane"
   },
   "dashboardName": {
-    "message": "uBO Lite — ડેશબોર્ડ",
+    "message": "uZero MV3 — ડેશબોર્ડ",
     "description": "English: uBO Lite — Dashboard"
   },
   "settingsPageName": {

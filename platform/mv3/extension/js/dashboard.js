@@ -38,6 +38,7 @@ dom.body.dataset.platform = webextFlavor;
 }
 
 dom.attr('a', 'target', '_blank');
+dom.attr('a[target="_blank"]', 'rel', 'noopener noreferrer');
 
 dom.on('#dashboard-nav', 'click', '.tabButton', ev => {
     const { pane } = ev.target.dataset;

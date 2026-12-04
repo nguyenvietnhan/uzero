@@ -45,18 +45,23 @@ body.notReady {
 #dashboard-nav .logo {
     flex-shrink: 0;
     margin-inline-end: 10px;
-    padding: 0 12px 0 0;
+    padding-inline-end: 12px;
     position: relative;
 }
 #dashboard-nav .logo::after {
     background-color: var(--border-1);
     content: "";
     height: 18px;
+    inset-inline-end: 0;
     position: absolute;
-    right: 0;
     top: 50%;
     transform: translateY(-50%);
     width: 1px;
+}
+@media (max-width: 560px) {
+    #dashboard-nav .logo {
+        display: none;
+    }
 }
 
 /* Zero-shift tabs: fixed font-weight prevents horizontal reflow on click */

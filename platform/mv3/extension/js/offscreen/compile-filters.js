@@ -354,7 +354,14 @@ async function updateList(list) {
     const text = await fetchList(context, asset, ( ) => {
         browser.runtime.sendMessage({ what: 'keepAlive' });
     });
-    if ( Boolean(text) === false ) { return; }
+    if ( Boolean(text) === false ) {
+        await browser.runtime.sendMessage({
+            what: 'compileFilters:updateImportedListData',
+            listid: list.id,
+            error: 'Failed to fetch filter list',
+        });
+        return;
+    }
 
     const metadata = extractMetadataFromList(text, [
         'Expires',

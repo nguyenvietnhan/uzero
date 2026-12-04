@@ -25,11 +25,16 @@ import { dom } from './dom.js';
 
 {
     const mql = self.matchMedia('(prefers-color-scheme: dark)');
-    const theme = mql instanceof Object && mql.matches === true
-        ? 'dark'
-        : 'light';
-    dom.cl.toggle(dom.html, 'dark', theme === 'dark');
-    dom.cl.toggle(dom.html, 'light', theme !== 'dark');
+    const applyTheme = isDark => {
+        dom.cl.toggle(dom.html, 'dark', isDark);
+        dom.cl.toggle(dom.html, 'light', isDark === false);
+    };
+    applyTheme(mql instanceof Object && mql.matches === true);
+    if ( mql instanceof Object && typeof mql.addEventListener === 'function' ) {
+        mql.addEventListener('change', ev => {
+            applyTheme(ev.matches === true);
+        });
+    }
 }
 
 {

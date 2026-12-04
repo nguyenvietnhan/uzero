@@ -66,12 +66,18 @@ function discardUnsavedData(synchronous = false) {
     });
 }
 
+let pendingSwitchCleanup;
+
 function loadDashboardPanel(pane, first) {
     const tabButton = qs$(`[data-pane="${CSS.escape(pane)}"]`) ||
         (first ? qs$('[data-pane="settings.html"]') : null);
     if ( tabButton === null || dom.cl.has(tabButton, 'selected') ) { return; }
     pane = dom.attr(tabButton, 'data-pane');
     const loadPane = ( ) => {
+        if ( pendingSwitchCleanup ) {
+            pendingSwitchCleanup();
+            pendingSwitchCleanup = undefined;
+        }
         self.location.replace(`#${pane}`);
         dom.cl.remove('.tabButton.selected', 'selected');
         dom.cl.add(tabButton, 'selected');
@@ -82,13 +88,19 @@ function loadDashboardPanel(pane, first) {
             dom.cl.remove(iframe, 'paneSwitching');
         };
         const safetyTimer = self.setTimeout(revealPane, 250);
-        iframe.addEventListener('load', ( ) => {
+        const onLoad = ( ) => {
             self.clearTimeout(safetyTimer);
+            pendingSwitchCleanup = undefined;
             if ( pane !== 'no-dashboard.html' ) {
                 qs$('.wikilink').href = iframe.contentWindow.wikilink || '';
             }
             self.requestAnimationFrame(revealPane);
-        }, { once: true });
+        };
+        pendingSwitchCleanup = ( ) => {
+            self.clearTimeout(safetyTimer);
+            iframe.removeEventListener('load', onLoad, { once: true });
+        };
+        iframe.addEventListener('load', onLoad, { once: true });
         iframe.contentWindow.location.replace(pane);
         if ( pane !== 'no-dashboard.html' ) {
             vAPI.localStorage.setItem('dashboardLastVisitedPane', pane);

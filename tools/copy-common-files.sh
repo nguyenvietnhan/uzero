@@ -9,6 +9,7 @@ DES=$1
 bash ./tools/make-assets.sh        $DES
 
 cp -R src/css                      $DES/
+rm -rf "$DES/css/fonts/Metropolis"
 cp -R src/img                      $DES/
 mkdir $DES/js
 cp -R src/js/*.js                  $DES/js/

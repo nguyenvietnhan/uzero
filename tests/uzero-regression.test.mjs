@@ -1,6 +1,31 @@
+import '../src/js/resources/json-edit.js';
+import '../src/js/resources/prevent-xhr.js';
+import * as makeScriptlets from '../src/js/make-scriptlets.js';
+import {
+    AstFilterParser,
+    NODE_TYPE_NET_OPTION_NAME_SCRIPT,
+    parseReplaceByRegexValue,
+} from '../src/js/static-filtering-parser.js';
+import { CompiledListReader, CompiledListWriter } from '../src/js/static-filtering-io.js';
+import {
+    deserialize,
+    isCompressed,
+    serialize,
+} from '../src/js/s14e-serializer.js';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import {
+    matchObjectPropertiesFn,
+    parsePropertiesToMatchFn,
+} from '../src/js/resources/utils.js';
+import { ArglistParser } from '../src/js/arglist-parser.js';
+import DynamicURLRuleFiltering from '../src/js/url-net-filtering.js';
+import { FilteringContext } from '../src/js/filtering-context.js';
+import HNTrieContainer from '../src/js/hntrie.js';
+import { JSONPath } from '../src/js/jsonpath.js';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { registeredScriptlets } from '../src/js/resources/base.js';
 import { test } from 'node:test';
+import { urlSkip } from '../src/js/urlskip.js';
 
 // Ensure browser-like globals exist in Node before importing browser-targeted modules
 if ( globalThis.self === undefined ) {
@@ -15,36 +40,27 @@ if ( globalThis.XMLHttpRequest === undefined ) {
 if ( globalThis.scriptletGlobals === undefined ) {
     globalThis.scriptletGlobals = new Map();
 }
+if ( globalThis.chrome === undefined ) {
+    globalThis.chrome = {
+        runtime: {
+            getURL: p => `chrome-extension://uzero-test/${p}`,
+            getManifest: () => ({ version: '1.0' }),
+            onMessage: { addListener() {} },
+        },
+        declarativeNetRequest: {
+            MAX_NUMBER_OF_REGEX_RULES: 1000,
+            isRegexSupported: async () => ({ isSupported: true }),
+        },
+        storage: {
+            local: { get: async () => ({}), set: async () => {}, remove: async () => {} },
+            session: { get: async () => ({}), set: async () => {}, remove: async () => {} },
+        },
+    };
+}
 
 // Load RegexAnalyzer BEFORE dynamically importing regex-analyzer.js
 await import('../src/lib/regexanalyzer/regex.js');
 const { isRE2, tokenizableStrFromRegex } = await import('../src/js/regex-analyzer.js');
-
-import { ArglistParser } from '../src/js/arglist-parser.js';
-import DynamicURLRuleFiltering from '../src/js/url-net-filtering.js';
-import { FilteringContext } from '../src/js/filtering-context.js';
-import HNTrieContainer from '../src/js/hntrie.js';
-import { JSONPath } from '../src/js/jsonpath.js';
-import {
-    deserialize,
-    isCompressed,
-    serialize,
-} from '../src/js/s14e-serializer.js';
-import {
-    AstFilterParser,
-    NODE_TYPE_NET_OPTION_NAME_SCRIPT,
-    parseReplaceByRegexValue,
-} from '../src/js/static-filtering-parser.js';
-import { urlSkip } from '../src/js/urlskip.js';
-import '../src/js/resources/prevent-xhr.js';
-import '../src/js/resources/json-edit.js';
-import { registeredScriptlets } from '../src/js/resources/base.js';
-import {
-    matchObjectPropertiesFn,
-    parsePropertiesToMatchFn,
-} from '../src/js/resources/utils.js';
-import * as makeScriptlets from '../src/js/make-scriptlets.js';
-import { CompiledListReader, CompiledListWriter } from '../src/js/static-filtering-io.js';
 
 /******************************************************************************/
 
@@ -295,9 +311,10 @@ test('Scriptlets & Resources: trusted-prevent-xhr requiresTrust, parseProperties
 
 /******************************************************************************/
 
-test('StaticNetFilteringEngine (built dig): IPv4/IPv6 LAN+loopback, DNR headers+important, fromSelfie checksum, non-ASCII', async () => {
+test('StaticNetFilteringEngine (built dig): IPv4/IPv6 LAN+loopback, DNR headers+important, fromSelfie checksum, non-ASCII', async t => {
     const snfePath = new URL('../dist/build/uBlock0.dig/js/static-net-filtering.js', import.meta.url);
     if ( existsSync(snfePath) === false ) {
+        t.skip('Build artifact not found');
         return;
     }
     const { default: snfe } = await import(snfePath.href);
@@ -362,9 +379,10 @@ test('StaticNetFilteringEngine (built dig): IPv4/IPv6 LAN+loopback, DNR headers+
 
 /******************************************************************************/
 
-test('MV3 ubo-parser (built Chromium MV3): mergeDomains preserves exclusions & minimizeRules prunes grandchildren', async () => {
+test('MV3 ubo-parser (built Chromium MV3): mergeDomains preserves exclusions & minimizeRules prunes grandchildren', async t => {
     const parserPath = new URL('../dist/build/uBOLite.chromium/js/ubo-parser.js', import.meta.url);
     if ( existsSync(parserPath) === false ) {
+        t.skip('Build artifact not found');
         return;
     }
     const { parseFilters } = await import(parserPath.href);
@@ -380,10 +398,11 @@ test('MV3 ubo-parser (built Chromium MV3): mergeDomains preserves exclusions & m
 
 /******************************************************************************/
 
-test('MV3 build hygiene & Vietnamese preset: vie-1 & annoyances-overlays enabled, zero debug bloat', () => {
+test('MV3 build hygiene, serializer parity, strict-block coalescing & Vietnamese preset', async t => {
     const mv3Dir = new URL('../dist/build/uBOLite.chromium/', import.meta.url);
     const manifestUrl = new URL('manifest.json', mv3Dir);
     if ( existsSync(manifestUrl) === false ) {
+        t.skip('Build artifact not found');
         return;
     }
     const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
@@ -402,4 +421,178 @@ test('MV3 build hygiene & Vietnamese preset: vie-1 & annoyances-overlays enabled
     // Zero build/debug junk left in unpacked extension folder
     assert.equal(existsSync(new URL('rulesets/debug', mv3Dir)), false, 'rulesets/debug bloat must be stripped');
     assert.equal(existsSync(new URL('log.txt', mv3Dir)), false, 'build log.txt must be stripped');
+
+    // s14e-serializer parity between MV2 source and built MV3
+    const srcSerializer = readFileSync(new URL('../src/js/s14e-serializer.js', import.meta.url), 'utf8');
+    const mv3Serializer = readFileSync(new URL('lib/s14e-serializer.js', mv3Dir), 'utf8');
+    assert.equal(mv3Serializer, srcSerializer, 'built MV3 lib/s14e-serializer.js must match src/js/s14e-serializer.js');
+
+    // Default strictblock rulesets coalesced stay well under 1000-rule regex cap
+    const { coalesceStrictBlockRules } = await import('../platform/mv3/extension/js/ruleset-manager.js');
+    const combinedStrictRules = [];
+    for ( const id of enabledIds ) {
+        const sbUrl = new URL(`rulesets/strictblock/${id}.json`, mv3Dir);
+        if ( existsSync(sbUrl) ) {
+            const parsed = JSON.parse(readFileSync(sbUrl, 'utf8'));
+            combinedStrictRules.push(...parsed);
+        }
+    }
+    assert.ok(combinedStrictRules.length > 0, 'expected strictblock rules in default enabled rulesets');
+    const coalesced = await coalesceStrictBlockRules(
+        combinedStrictRules,
+        regex => Promise.resolve(regex.length <= 2048)
+    );
+    assert.equal(coalesced[0].condition.regexFilter, '^https?://.*');
+    assert.ok(coalesced.length < 950, `expected < 950 coalesced strict-block rules, got ${coalesced.length}`);
+});
+
+/******************************************************************************/
+
+test('MV3 backup-restore validateBackupObject accepts valid payloads and rejects malformed data', async () => {
+    const { validateBackupObject } = await import('../platform/mv3/extension/js/backup-restore.js');
+
+    assert.doesNotThrow(() => validateBackupObject({
+        version: '1.0',
+        defaultFilteringMode: 2,
+        autoReload: true,
+        showBlockedCount: true,
+        strictBlockMode: true,
+        popupBlockMode: true,
+        developerMode: false,
+        rulesets: [ '+vie-1', '-default' ],
+        filteringModes: {
+            none: [],
+            basic: [],
+            optimal: [ 'example.com' ],
+            complete: [],
+        },
+        customFilters: [ [ 'example.com', [ '.ad-banner' ] ] ],
+        importedLists: [ 'https://example.com/list.txt' ],
+    }));
+
+    // Legacy filteringModes shape remains valid
+    assert.doesNotThrow(() => validateBackupObject({
+        filteringModes: {
+            network: [ 'example.com' ],
+            extendedSpecific: [],
+            extendedGeneric: [],
+        },
+    }));
+
+    assert.throws(() => validateBackupObject(null));
+    assert.throws(() => validateBackupObject([]));
+    assert.throws(() => validateBackupObject({ autoReload: 'yes' }));
+    assert.throws(() => validateBackupObject({ rulesets: [ 123 ] }));
+    assert.throws(() => validateBackupObject({ rulesets: [ 'no-prefix' ] }));
+    assert.throws(() => validateBackupObject({ customFilters: [ 'bad-tuple' ] }));
+    assert.throws(() => validateBackupObject({ filteringModes: { unknownMode: [] } }));
+});
+
+/******************************************************************************/
+
+test('MV3 ruleset-manager coalesceStrictBlockRules prioritizes domain lists and handles rejection fallback', async () => {
+    const { coalesceStrictBlockRules } = await import('../platform/mv3/extension/js/ruleset-manager.js');
+
+    const domainListRule = {
+        id: 1,
+        priority: 29,
+        action: { type: 'redirect', redirect: { regexSubstitution: '/strictblock.html#\\0' } },
+        condition: {
+            regexFilter: '^https?://.*',
+            requestDomains: [ 'a.example', 'b.example' ],
+            resourceTypes: [ 'main_frame' ],
+        },
+    };
+    const hostRules = [ 'c.example', 'd.example', 'e.example', 'f.example' ].map((d, i) => ({
+        id: 10 + i,
+        priority: 29,
+        action: { type: 'redirect', redirect: { regexSubstitution: '/strictblock.html#\\0' } },
+        condition: {
+            regexFilter: `^[^:]+:\\/\\/([^:/]+\\.)?${d.replace('.', '\\.')}.*`,
+            resourceTypes: [ 'main_frame' ],
+        },
+    }));
+    const otherRule = {
+        id: 99,
+        priority: 29,
+        action: { type: 'redirect', redirect: { regexSubstitution: '/strictblock.html#\\0' } },
+        condition: {
+            regexFilter: '^https://bad\\.example/malware/.*',
+            resourceTypes: [ 'main_frame' ],
+        },
+    };
+
+    const coalesced = await coalesceStrictBlockRules(
+        [ otherRule, ...hostRules, domainListRule ],
+        () => Promise.resolve(true)
+    );
+    assert.equal(coalesced[0].condition.regexFilter, '^https?://.*');
+    assert.equal(coalesced.length, 3);
+
+    // When coalesced regex is rejected by isRegexSupported, fall back to original rules
+    const fallback = await coalesceStrictBlockRules(
+        [ domainListRule, ...hostRules ],
+        regex => Promise.resolve(regex.includes('|') === false)
+    );
+    assert.equal(fallback.length, 1 + hostRules.length);
+});
+
+/******************************************************************************/
+
+test('Firefox build hygiene & presets (built uBlock0.firefox)', t => {
+    const ffDir = new URL('../dist/build/uBlock0.firefox/', import.meta.url);
+    const manifestUrl = new URL('manifest.json', ffDir);
+    if ( existsSync(manifestUrl) === false ) {
+        t.skip('Firefox build artifact not found');
+        return;
+    }
+    const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
+    const expectedVer = readFileSync(new URL('../dist/version', import.meta.url), 'utf8').trim();
+    assert.equal(manifest.version, expectedVer);
+
+    const assetsDev = JSON.parse(readFileSync(new URL('assets/assets.dev.json', ffDir), 'utf8'));
+    assert.notEqual(assetsDev['VIE-1']?.off, true, 'VIE-1 must be enabled by default');
+    assert.notEqual(assetsDev['easylist-newsletters']?.off, true, 'easylist-newsletters must be enabled by default');
+    assert.notEqual(assetsDev['ublock-annoyances']?.off, true, 'ublock-annoyances must be enabled by default');
+    assert.equal(existsSync(new URL('css/fonts/Metropolis', ffDir)), false, 'Metropolis font must not be packaged');
+});
+
+/******************************************************************************/
+
+test('Locale integrity across all 71 MV3 & 71 MV2 languages', () => {
+    const checks = [
+        [ '../platform/mv3/extension/_locales/', 'uZero MV3', [
+            'firstRunTitle', 'firstRunDesc', 'firstRunDismiss', 'sandboxUndoTip', 'sandboxRedoTip',
+            'sandboxToggleCommentTip', 'developUnsavedConfirm', 'importInvalidUrl', 'searchNoMatch',
+            'customFiltersImportNoValid', 'popupToolRestricted', 'backupSuccess', 'restoreError',
+            'restoreFromFileConfirm', 'restoreSuccess', 'matchedRulesPageName', 'loggerReloadTip',
+            'matchedRulesEmpty', 'popupTipMatchedRules',
+        ] ],
+        [ '../src/_locales/', 'uZero', [
+            'popupTipRefresh', 'noDashboardNotice', 'settingsThemeAuto', 'settingsThemeLight', 'settingsThemeDark',
+        ] ],
+    ];
+
+    for ( const [ relDir, expectedName, requiredNewKeys ] of checks ) {
+        const dirUrl = new URL(relDir, import.meta.url);
+        const langs = readdirSync(dirUrl);
+        assert.equal(langs.length, 71, `${relDir} must have 71 locales`);
+        for ( const lang of langs ) {
+            const data = JSON.parse(readFileSync(new URL(`${lang}/messages.json`, dirUrl), 'utf8'));
+            assert.equal(data.extName?.message, expectedName, `${relDir}${lang} extName mismatch`);
+            if ( data.dashboardName ) {
+                assert.ok(data.dashboardName.message.includes(expectedName), `${relDir}${lang} dashboardName mismatch`);
+            }
+            for ( const [ key, entry ] of Object.entries(data) ) {
+                if ( typeof entry?.message === 'string' ) {
+                    assert.equal(/<b>[^<]*<b>/.test(entry.message), false, `${relDir}${lang}.${key} has unclosed <b>`);
+                }
+            }
+            if ( lang === 'en' || lang === 'vi' ) {
+                for ( const key of requiredNewKeys ) {
+                    assert.ok(data[key]?.message, `${relDir}${lang} missing required key: ${key}`);
+                }
+            }
+        }
+    }
 });

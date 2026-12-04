@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "uBlock Origin Lite",
+    "message": "uZero MV3",
     "description": "extension name."
   },
   "extShortDesc": {
@@ -12,7 +12,7 @@
     "description": "Appears aside each filter list in the _3rd-party filters_ pane"
   },
   "dashboardName": {
-    "message": "לוח־מחוונים – uBO Lite",
+    "message": "לוח־מחוונים – uZero MV3",
     "description": "English: uBO Lite — Dashboard"
   },
   "settingsPageName": {
@@ -120,7 +120,7 @@
     "description": "Placeholder text which describes the purpose of the textarea widget"
   },
   "userScriptsInfo": {
-    "message": "פתחו את התוספים או ההרחבות בדפדפן שלכם (<code>chrome://extensions</code> בכרום או <code>chrome://extensions</code> בפיירפוקס), פתחו את הפרטים של <b>uBO Lite</b>, ותנו <b>אישור לסקריפטים של משתמשים<b> (או \"לאפשר לתסריטי צד שלישי לא מאומתים לגשת לנתונים שלך\").",
+    "message": "פתחו את התוספים או ההרחבות בדפדפן שלכם (<code>chrome://extensions</code> בכרום או <code>chrome://extensions</code> בפיירפוקס), פתחו את הפרטים של <b>uZero MV3</b>, ותנו <b>אישור לסקריפטים של משתמשים</b> (או \"לאפשר לתסריטי צד שלישי לא מאומתים לגשת לנתונים שלך\").",
     "description": "A notice to inform user on how to enable 'user scripts' permission"
   },
   "aboutChangelog": {

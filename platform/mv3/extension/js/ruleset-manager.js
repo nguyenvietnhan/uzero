@@ -257,6 +257,122 @@ export async function updateDynamicAndSessionRules() {
 
 /******************************************************************************/
 
+const STRICTBLOCK_HOST_PREFIX = '^[^:]+:\\/\\/([^:/]+\\.)?';
+const STRICTBLOCK_HOST_SUFFIX = '.*';
+const STRICTBLOCK_MAX_COALESCE_SIZE = 8;
+const STRICTBLOCK_MAX_COALESCE_LEN = 350;
+
+export async function coalesceStrictBlockRules(allRules, isRegexSupported) {
+    const domainListRules = [];
+    const coalesceCandidates = [];
+    const otherRegexRules = [];
+    for ( const rule of allRules ) {
+        const cond = rule?.condition;
+        const rx = cond?.regexFilter;
+        if ( rx === '^https?://.*' && Array.isArray(cond?.requestDomains) ) {
+            domainListRules.push(rule);
+            continue;
+        }
+        if (
+            typeof rx === 'string' &&
+            !cond.requestDomains &&
+            !cond.excludedRequestDomains &&
+            !cond.isUrlFilterCaseSensitive &&
+            rx.startsWith(STRICTBLOCK_HOST_PREFIX) &&
+            rx.endsWith(STRICTBLOCK_HOST_SUFFIX)
+        ) {
+            const inner = rx.slice(
+                STRICTBLOCK_HOST_PREFIX.length,
+                -STRICTBLOCK_HOST_SUFFIX.length
+            );
+            if (
+                inner.length > 0 &&
+                /[$^()|]/.test(inner) === false &&
+                /\\[1-9]/.test(inner) === false &&
+                inner.endsWith('\\') === false
+            ) {
+                coalesceCandidates.push({ rule, inner });
+                continue;
+            }
+        }
+        otherRegexRules.push(rule);
+    }
+
+    const batches = [];
+    let currentBatch = { parts: [], originals: [], partsLen: 0 };
+    const flushBatch = ( ) => {
+        if ( currentBatch.originals.length === 0 ) { return; }
+        batches.push(currentBatch);
+        currentBatch = { parts: [], originals: [], partsLen: 0 };
+    };
+    const overheadLen = STRICTBLOCK_HOST_PREFIX.length + 3 + STRICTBLOCK_HOST_SUFFIX.length;
+    for ( const item of coalesceCandidates ) {
+        const sepLen = currentBatch.parts.length > 0 ? 1 : 0;
+        if (
+            currentBatch.originals.length >= STRICTBLOCK_MAX_COALESCE_SIZE ||
+            (currentBatch.originals.length > 0 &&
+                overheadLen + currentBatch.partsLen + sepLen + item.inner.length > STRICTBLOCK_MAX_COALESCE_LEN)
+        ) {
+            flushBatch();
+        }
+        currentBatch.parts.push(item.inner);
+        currentBatch.originals.push(item.rule);
+        currentBatch.partsLen += item.inner.length + (currentBatch.parts.length > 1 ? 1 : 0);
+    }
+    flushBatch();
+
+    const coalescedEntries = [];
+    const checkList = [];
+    for ( const batch of batches ) {
+        if ( batch.originals.length === 1 ) {
+            coalescedEntries.push({ rule: batch.originals[0] });
+            continue;
+        }
+        const regexFilter = `${STRICTBLOCK_HOST_PREFIX}(?:${batch.parts.join('|')})${STRICTBLOCK_HOST_SUFFIX}`;
+        const template = batch.originals[0];
+        const coalescedRule = {
+            action: {
+                type: template.action.type,
+                redirect: { ...template.action.redirect },
+            },
+            condition: {
+                regexFilter,
+                resourceTypes: template.condition.resourceTypes.slice(),
+            },
+        };
+        const idx = coalescedEntries.length;
+        coalescedEntries.push({ rule: coalescedRule, originals: batch.originals });
+        checkList.push({ idx, regex: regexFilter });
+    }
+
+    if ( checkList.length !== 0 && typeof isRegexSupported === 'function' ) {
+        const checks = await Promise.all(
+            checkList.map(item =>
+                Promise.resolve(isRegexSupported(item.regex)).catch(( ) => false)
+            )
+        );
+        for ( let i = 0; i < checkList.length; i++ ) {
+            if ( checks[i] === true ) { continue; }
+            coalescedEntries[checkList[i].idx].fallback = true;
+        }
+    }
+
+    const resolvedCoalesced = [];
+    for ( const entry of coalescedEntries ) {
+        if ( entry.fallback && entry.originals ) {
+            resolvedCoalesced.push(...entry.originals);
+        } else {
+            resolvedCoalesced.push(entry.rule);
+        }
+    }
+
+    return [
+        ...domainListRules,
+        ...resolvedCoalesced,
+        ...otherRegexRules,
+    ];
+}
+
 async function updateStrictBlockRules(currentRules, addRules, removeRuleIds) {
     // Remove existing strictblock-related rules
     for ( const rule of currentRules ) {
@@ -308,7 +424,20 @@ async function updateStrictBlockRules(currentRules, addRules, removeRuleIds) {
         }
     }
 
-    const validRules = await pruneInvalidRegexRules('strictblock', allRules);
+    const checkRegexSupported = typeof dnr.isRegexSupported === 'function'
+        ? async regex => {
+            const cached = pruneInvalidRegexRules.validated.get(regex);
+            if ( cached !== undefined ) { return cached === true; }
+            const result = await dnr.isRegexSupported({ regex, isCaseSensitive: false });
+            pruneInvalidRegexRules.validated.set(
+                regex,
+                result?.isSupported ? true : (result?.reason || 'unsupported')
+            );
+            return Boolean(result?.isSupported);
+        }
+        : undefined;
+    const orderedRules = await coalesceStrictBlockRules(allRules, checkRegexSupported);
+    const validRules = await pruneInvalidRegexRules('strictblock', orderedRules);
     if ( validRules.length === 0 ) { return; }
     ubolLog(`Add ${validRules.length} DNR strictblock rules`);
     for ( const rule of validRules ) {

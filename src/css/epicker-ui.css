@@ -15,6 +15,10 @@ html#ublock0-epicker,
 #ublock0-epicker :focus {
     outline: none;
 }
+#ublock0-epicker :focus-visible {
+    outline: 2px solid var(--accent-surface-1);
+    outline-offset: 1px;
+}
 #ublock0-epicker aside {
     background-color: var(--surface-0);
     border: 1px solid var(--border-2);

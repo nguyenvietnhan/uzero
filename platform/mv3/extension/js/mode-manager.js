@@ -304,8 +304,6 @@ export async function readFilteringModeDetails(bypassCache = false) {
 async function writeFilteringModeDetails(afterDetails) {
     await filteringModesToDNR(afterDetails);
     const data = serializeModeDetails(afterDetails);
-    localWrite('filteringModeDetails', data);
-    sessionWrite('filteringModeDetails', data);
     readFilteringModeDetails.cache = unserializeModeDetails(data);
     return Promise.all([
         getDefaultFilteringMode(),

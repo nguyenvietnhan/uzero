@@ -81,9 +81,11 @@ function applyAdminConfig(config, apply = false) {
         switch ( key ) {
         case 'popupBlockMode': {
             const { popupBlockMode } = config;
-            setPopupBlockMode(popupBlockMode, true).then(( ) => {
-                broadcastMessage({ popupBlockMode });
-            });
+            setPopupBlockMode(popupBlockMode, true)
+                .then(( ) => registerContentScripts())
+                .then(( ) => {
+                    broadcastMessage({ popupBlockMode });
+                });
             break;
         }
         case 'showBlockedCount': {

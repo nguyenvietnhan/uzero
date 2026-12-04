@@ -67,6 +67,6 @@ export async function setPopupBlockMode(state, force = false) {
     if ( force === false ) {
         if ( newState === rulesetConfig.popupBlockMode ) { return; }
     }
-    rulesetConfig.popupBlockMode = state;
+    rulesetConfig.popupBlockMode = newState;
     await saveRulesetConfig();
 }

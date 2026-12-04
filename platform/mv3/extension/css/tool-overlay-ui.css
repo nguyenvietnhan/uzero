@@ -23,6 +23,10 @@
 :root :focus {
     outline: none;
 }
+:root :focus-visible {
+    outline: 2px solid var(--accent-surface-1);
+    outline-offset: 1px;
+}
 
 svg#overlay {
     cursor: crosshair;

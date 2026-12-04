@@ -196,17 +196,22 @@ const reportedPage = (( ) => {
         parsedURL.username = '';
         parsedURL.password = '';
         parsedURL.hash = '';
+        const rawHref = parsedURL.href;
         const select = qs$('select[name="url"]');
-        dom.text(select.options[0], parsedURL.href);
         if ( parsedURL.search !== '' ) {
-            const option = dom.create('option');
-            parsedURL.search = '';
-            dom.text(option, parsedURL.href);
-            select.append(option);
+            const strippedURL = new URL(rawHref);
+            strippedURL.search = '';
+            dom.text(select.options[0], strippedURL.href);
+            const fullOption = dom.create('option');
+            dom.text(fullOption, rawHref);
+            select.append(fullOption);
+        } else {
+            dom.text(select.options[0], rawHref);
         }
         if ( parsedURL.pathname !== '/' ) {
             const option = dom.create('option');
             parsedURL.pathname = '';
+            parsedURL.search = '';
             dom.text(option, parsedURL.href);
             select.append(option);
         }
@@ -229,10 +234,12 @@ function reportSpecificFilterType() {
 }
 
 function reportSpecificFilterIssue() {
+    if ( reportedPage === null ) { return; }
+    const issueType = reportSpecificFilterType();
+    if ( issueType === '[unknown]' ) { return; }
     const githubURL = new URL(
         'https://github.com/uBlockOrigin/uAssets/issues/new?template=specific_report_from_ubo.yml'
     );
-    const issueType = reportSpecificFilterType();
     let title = `${reportedPage.hostname}: ${issueType}`;
     if ( qs$('#isNSFW').checked ) {
         title = `[nsfw] ${title}`;
@@ -291,6 +298,17 @@ uBlockDashboard.patchCodeMirrorEditor(cmEditor);
                 ev.preventDefault();
             });
         }
+
+        const reportBtn = qs$('[data-i18n="supportReportSpecificButton"]');
+        const updateReportBtnState = ( ) => {
+            dom.attr(
+                reportBtn,
+                'disabled',
+                reportSpecificFilterType() !== '[unknown]' ? null : ''
+            );
+        };
+        updateReportBtnState();
+        dom.on('select[name="type"]', 'change', updateReportBtnState);
 
         dom.on('[data-i18n="supportReportSpecificButton"]', 'click', ev => {
             reportSpecificFilterIssue();

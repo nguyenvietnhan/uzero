@@ -385,8 +385,9 @@ async function onMessage(request, sender) {
         }
         const pairing = onMessage.toolOverlayPairing;
         if ( pairing === undefined ) { return; }
-        const isExtensionOrigin = sender?.origin === undefined ||
-            sender.origin.toLowerCase() === UBOL_ORIGIN;
+        const isExtensionOrigin = sender?.origin !== undefined
+            ? sender.origin.toLowerCase() === UBOL_ORIGIN
+            : sender?.url?.startsWith(`${UBOL_ORIGIN}/`) === true;
         if ( isExtensionOrigin === false || pairing.tabId !== tabId ) {
             return;
         }
@@ -408,8 +409,9 @@ async function onMessage(request, sender) {
 
     // https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/runtime/MessageSender
     //   Firefox API does not set `sender.origin`
-    const isTrustedOrigin = sender?.origin === undefined ||
-        sender.origin.toLowerCase() === UBOL_ORIGIN;
+    const isTrustedOrigin = sender?.origin !== undefined
+        ? sender.origin.toLowerCase() === UBOL_ORIGIN
+        : sender?.url?.startsWith(`${UBOL_ORIGIN}/`) === true;
     if ( isTrustedOrigin === false ) { return; }
 
     switch ( request.what ) {
@@ -454,6 +456,7 @@ async function onMessage(request, sender) {
             getAdminRulesets(),
             adminReadEx('disabledFeatures'),
         ]);
+        const firstRun = process.firstRun;
         process.firstRun = false;
         return {
             hasOmnipotence,
@@ -467,7 +470,7 @@ async function onMessage(request, sender) {
             canShowBlockedCount,
             strictBlockMode: rulesetConfig.strictBlockMode,
             popupBlockMode: rulesetConfig.popupBlockMode,
-            firstRun: process.firstRun,
+            firstRun,
             isSideloaded,
             developerMode: rulesetConfig.developerMode,
             disabledFeatures,

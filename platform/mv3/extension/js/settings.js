@@ -73,6 +73,9 @@ function renderWidgets() {
         const state = Boolean(data.developerMode) &&
             data.disabledFeatures?.includes('develop') !== true;
         dom.body.dataset.develop = `${state}`;
+        if ( state === false && dom.body.dataset.pane === 'develop' ) {
+            dom.body.dataset.pane = 'settings';
+        }
         dom.prop('#developerMode input[type="checkbox"]', 'checked', state);
     }
 }
@@ -133,44 +136,88 @@ dom.on('#defaultFilteringMode',
 
 /******************************************************************************/
 
+function showSettingsStatus(message, isError = false) {
+    const banner = qs$('#settingsStatus');
+    if ( banner === null ) { return; }
+    if ( !message ) {
+        banner.textContent = '';
+        banner.hidden = true;
+        dom.cl.remove(banner, 'error', 'success');
+        return;
+    }
+    banner.textContent = message;
+    dom.cl.toggle(banner, 'error', isError);
+    dom.cl.toggle(banner, 'success', isError === false);
+    banner.hidden = false;
+}
+
 async function backupSettings() {
-    const api = await import('./backup-restore.js');
-    const data = await api.backupToObject(self.cachedRulesetData);
-    if ( data instanceof Object === false ) { return; }
-    const json = JSON.stringify(data, null, 2)  + '\n';
-    const a = document.createElement('a');
-    a.href = `data:text/plain;charset=utf-8,${encodeURIComponent(json)}`;
-    dom.attr(a, 'download', 'my-ubol-settings.json');
-    dom.attr(a, 'type', 'application/json');
-    a.click();
+    showSettingsStatus('');
+    try {
+        const api = await import('./backup-restore.js');
+        const data = await api.backupToObject(self.cachedRulesetData);
+        if ( data instanceof Object === false ) { return; }
+        const json = JSON.stringify(data, null, 2) + '\n';
+        const a = document.createElement('a');
+        a.href = `data:text/plain;charset=utf-8,${encodeURIComponent(json)}`;
+        dom.attr(a, 'download', 'my-uzero-settings.json');
+        dom.attr(a, 'type', 'application/json');
+        a.click();
+        showSettingsStatus(i18n.getMessage('backupSuccess') || 'Settings backed up.');
+    } catch (reason) {
+        console.error(reason);
+        showSettingsStatus(reason?.message || 'Failed to back up settings.', true);
+    }
 }
 
 async function restoreSettings() {
-    const promise = new Promise(resolve => {
+    showSettingsStatus('');
+    const promise = new Promise((resolve, reject) => {
         const input = qs$('section[data-pane="settings"] input[type="file"]');
         input.onchange = ev => {
-            dom.cl.add(dom.body, 'busy');
             input.onchange = null;
+            input.oncancel = null;
             const file = ev.target.files[0];
-            if ( file === undefined || file.name === '' ) { return resolve(); }
+            if ( file === undefined || file.name === '' ) { return resolve(false); }
             const fr = new FileReader();
-            fr.onload = ( ) => {
+            fr.onerror = ( ) => {
                 fr.onload = null;
-                if ( typeof fr.result !== 'string' ) { return resolve(); }
+                fr.onerror = null;
+                reject(new Error(i18n.getMessage('restoreError') || 'Failed to read backup file.'));
+            };
+            fr.onload = async ( ) => {
+                fr.onload = null;
+                fr.onerror = null;
+                if ( typeof fr.result !== 'string' ) {
+                    return reject(new Error(i18n.getMessage('restoreError') || 'Invalid backup file.'));
+                }
                 let data;
                 try {
                     data = JSON.parse(fr.result);
                 } catch {
+                    return reject(new Error(i18n.getMessage('restoreError') || 'Invalid JSON in backup file.'));
                 }
-                if ( data instanceof Object === false ) { return resolve(); }
-                import('./backup-restore.js').then(api => {
-                    resolve(api.restoreFromObject(data));
-                });
+                try {
+                    const api = await import('./backup-restore.js');
+                    api.validateBackupObject(data);
+                    const confirmMsg = i18n.getMessage('restoreFromFileConfirm') ||
+                        'All your current settings will be replaced with this backup. Continue?';
+                    if ( self.confirm(confirmMsg) !== true ) {
+                        return resolve(false);
+                    }
+                    dom.cl.add(dom.body, 'busy');
+                    await api.restoreFromObject(data);
+                    resolve(true);
+                } catch (reason) {
+                    reject(reason);
+                }
             };
             fr.readAsText(file);
         };
         input.oncancel = ( ) => {
-            resolve();
+            input.onchange = null;
+            input.oncancel = null;
+            resolve(false);
         };
         // Reset to empty string, this will ensure a change event is properly
         // triggered if the user pick a file, even if it's the same as the last
@@ -178,17 +225,40 @@ async function restoreSettings() {
         input.value = '';
         input.click();
     });
-    await promise;
-    dom.cl.remove(dom.body, 'busy');
+    try {
+        const restored = await promise;
+        if ( restored ) {
+            showSettingsStatus(i18n.getMessage('restoreSuccess') || 'Settings restored successfully.');
+        }
+    } catch (reason) {
+        console.error(reason);
+        showSettingsStatus(
+            reason?.message || i18n.getMessage('restoreError') || 'Failed to restore settings.',
+            true
+        );
+    } finally {
+        dom.cl.remove(dom.body, 'busy');
+    }
 }
 
 async function resetSettings() {
+    showSettingsStatus('');
     const response = self.confirm(i18n.getMessage('resetToDefaultConfirm'));
     if ( response !== true ) { return; }
     dom.cl.add(dom.body, 'busy');
-    const api = await import('./backup-restore.js');
-    await api.restoreFromObject({});
-    dom.cl.remove(dom.body, 'busy');
+    try {
+        const api = await import('./backup-restore.js');
+        await api.restoreFromObject({});
+        showSettingsStatus(i18n.getMessage('restoreSuccess') || 'Settings reset to default.');
+    } catch (reason) {
+        console.error(reason);
+        showSettingsStatus(
+            reason?.message || i18n.getMessage('restoreError') || 'Failed to reset settings.',
+            true
+        );
+    } finally {
+        dom.cl.remove(dom.body, 'busy');
+    }
 }
 
 /******************************************************************************/
@@ -225,6 +295,9 @@ dom.on('#developerMode input[type="checkbox"]', 'change', ev => {
     const state = ev.target.checked;
     sendMessage({ what: 'setDeveloperMode', state });
     dom.body.dataset.develop = `${state}`;
+    if ( state === false && dom.body.dataset.pane === 'develop' ) {
+        dom.body.dataset.pane = 'settings';
+    }
 });
 
 dom.on('section[data-pane="settings"] button:has([data-i18n="backupButton"])', 'click', ( ) => {
@@ -237,6 +310,11 @@ dom.on('section[data-pane="settings"] button:has([data-i18n="restoreButton"])', 
 
 dom.on('section[data-pane="settings"] button:has([data-i18n="resetToDefaultButton"])', 'click', ( ) => {
     resetSettings();
+});
+
+dom.on('#dismissFirstRun', 'click', ( ) => {
+    self.cachedRulesetData.firstRun = false;
+    dom.cl.remove(dom.body, 'firstRun');
 });
 
 /******************************************************************************/
@@ -330,7 +408,14 @@ Promise.all([
     sendMessage({ what: 'getOptionsPageData' }),
     paneReady,
 ]).then(([ data ]) => {
-    if ( !data ) { return; }
+    if ( !data ) {
+        dom.cl.remove(dom.body, 'loading');
+        showSettingsStatus(
+            i18n.getMessage('restoreError') || 'Unable to load extension settings.',
+            true
+        );
+        return;
+    }
     self.cachedRulesetData = data;
     const supports = [];
     if ( data.supportsUserScripts ) {
@@ -351,6 +436,11 @@ Promise.all([
     listen();
 }).catch(reason => {
     console.error(reason);
+    dom.cl.remove(dom.body, 'loading');
+    showSettingsStatus(
+        reason?.message || 'Unable to load extension settings.',
+        true
+    );
 });
 
 /******************************************************************************/

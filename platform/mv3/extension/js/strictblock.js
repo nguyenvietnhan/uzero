@@ -114,7 +114,7 @@ function fragmentFromTemplate(template, placeholder, text, details) {
         what: 'getCurrentConfig',
     });
     // Enforce popup filtering in complete mode only
-    if ( currentConfig.popupBlockingMode !== true ) { return; }
+    if ( currentConfig.popupBlockMode !== true ) { return; }
     const rulesetDetails = await rulesetDetailsPromise;
     const toImport = [];
     for ( const details of rulesetDetails ) {
@@ -213,26 +213,40 @@ function fragmentFromTemplate(template, placeholder, text, details) {
         const rules = await fetchJSON(`/rulesets/strictblock/${rulesetDetails[i].id}`);
         if ( iList !== -1 ) { return; }
         const toHref = toURL.href;
-        for ( const rule of rules ) {
-            const { regexFilter, requestDomains } = rule.condition;
-            let matchesDomain = requestDomains === undefined;
-            if ( requestDomains ) {
-                let hn = toURL.hostname;
-                for (;;) {
-                    if ( requestDomains.includes(hn) ) {
-                        matchesDomain = true;
-                        break;
-                    }
-                    const pos = hn.indexOf('.');
-                    if ( pos === -1 ) { break; }
-                    hn = hn.slice(pos+1);
-                }
-                if ( matchesDomain === false ) { continue; }
+        const hostnameMatches = domains => {
+            let hn = toURL.hostname;
+            for (;;) {
+                if ( domains.includes(hn) ) { return true; }
+                const pos = hn.indexOf('.');
+                if ( pos === -1 ) { return false; }
+                hn = hn.slice(pos + 1);
             }
-            const re = new RegExp(regexFilter);
-            const matchesRegex = re.test(toHref);
+        };
+        for ( const rule of rules ) {
+            const {
+                excludedRequestDomains,
+                isUrlFilterCaseSensitive,
+                regexFilter,
+                requestDomains,
+            } = rule.condition;
+            if (
+                Array.isArray(excludedRequestDomains) &&
+                hostnameMatches(excludedRequestDomains)
+            ) {
+                continue;
+            }
+            const matchesDomain = requestDomains === undefined ||
+                hostnameMatches(requestDomains);
+            if ( matchesDomain === false ) { continue; }
+            let matchesRegex = false;
+            try {
+                const re = new RegExp(regexFilter, isUrlFilterCaseSensitive ? '' : 'i');
+                matchesRegex = re.test(toHref);
+            } catch {
+            }
             if ( matchesDomain && matchesRegex ) {
                 iList = i;
+                break;
             }
         }
     };

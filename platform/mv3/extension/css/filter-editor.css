@@ -20,7 +20,8 @@
     font-weight: bold;
     }
 .sfp_error {
-    color: inherit;
+    background-color: var(--sf-error-surface);
+    color: var(--sf-error-ink);
     }
 .sfp-ext-dom {
     }

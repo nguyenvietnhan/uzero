@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "uBlock Origin",
+    "message": "uZero",
     "description": "extension name."
   },
   "extShortDesc": {
@@ -8,7 +8,7 @@
     "description": "this will be in the Chrome web store: must be 132 characters or less"
   },
   "dashboardName": {
-    "message": "म्यूब्लॉक — डैशबोर्ड",
+    "message": "uZero — डैशबोर्ड",
     "description": "English: uBlock₀ — Dashboard"
   },
   "dashboardUnsavedWarning": {

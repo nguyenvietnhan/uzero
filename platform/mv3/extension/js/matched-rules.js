@@ -27,22 +27,32 @@ import { sendMessage } from './ext.js';
 const url = new URL(document.location.href);
 const tabId = parseInt(url.searchParams.get('tab'), 10) || 0;
 
-const entries = await sendMessage({
-    what: 'getMatchedRules',
-    tabId,
-});
+async function refreshMatchedRules() {
+    const entries = await sendMessage({
+        what: 'getMatchedRules',
+        tabId,
+    });
+    const list = Array.isArray(entries) ? entries.filter(e => e instanceof Object) : [];
+    dom.text('#matchedCount', `${list.length}`);
+    qs$('#matchedEmpty').hidden = list.length !== 0;
 
-const fragment = new DocumentFragment();
-const template = qs$('#matchInfo');
-for ( const entry of (entries || []) ) {
-    if ( entry instanceof Object === false ) { continue; }
-    const row = template.content.cloneNode(true);
-    qs$(row, '.requestInfo').textContent = JSON.stringify(entry.request, null, 2);
-    qs$(row, '.ruleInfo').textContent = JSON.stringify(entry.rule, null, 2);
-    fragment.append(row);
+    const fragment = new DocumentFragment();
+    const template = qs$('#matchInfo');
+    for ( const entry of list ) {
+        const row = template.content.cloneNode(true);
+        qs$(row, '.requestInfo').textContent = JSON.stringify(entry.request, null, 2);
+        qs$(row, '.ruleInfo').textContent = JSON.stringify(entry.rule, null, 2);
+        fragment.append(row);
+    }
+
+    dom.empty('#matchedEntries');
+    qs$('#matchedEntries').append(fragment);
 }
 
-dom.empty('#matchedEntries');
-qs$('#matchedEntries').append(fragment);
+dom.on('#refreshMatched', 'click', ( ) => {
+    refreshMatchedRules();
+});
+
+await refreshMatchedRules();
 
 /******************************************************************************/
